@@ -1,4 +1,4 @@
-import { Kpi } from '@/components/layout/Header'
+import { Kpi } from '@/components/layout/PageSummary'
 import { usePolling } from '@/hooks/usePolling'
 import { api } from '@/lib/api'
 import { TREND_LABEL } from '@/lib/backtest'
@@ -9,7 +9,7 @@ import { useState } from 'react'
 const REFRESH_MS = 300_000
 const PRESET_LABEL = { hausse: 'Marché en hausse', baisse: 'Marché en baisse', range: 'Sans tendance' } as const
 
-/** Indicateur du bandeau : tendance du marché (médiane des paires suivies sur 14 jours) et sa variation, avec le préréglage à utiliser. */
+/** Indicateur de page : tendance du marché (médiane des paires suivies sur 14 jours) et sa variation, avec le préréglage à utiliser. */
 export function RegimeKpi() {
   const [regime, setRegime] = useState<MarketRegime | null>(null)
   usePolling(() => api.get<MarketRegime>('/api/regime').then(setRegime).catch(() => undefined), REFRESH_MS)

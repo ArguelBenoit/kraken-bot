@@ -1,4 +1,4 @@
-import { FlaskConical, Info } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { useEffect } from 'react'
 import { BacktestForm } from '@/components/backtest/BacktestForm'
 import { BacktestQueue } from '@/components/backtest/BacktestQueue'
@@ -7,7 +7,7 @@ import { BacktestProgress } from '@/components/backtest/BacktestProgress'
 import { BacktestStatsCard } from '@/components/backtest/BacktestStats'
 import { EquityChart } from '@/components/backtest/EquityChart'
 import { DecisionsCard } from '@/components/ai/DecisionsCard'
-import { Header, Kpi } from '@/components/layout/Header'
+import { Kpi, PageSummary } from '@/components/layout/PageSummary'
 import { Card } from '@/components/ui/Card'
 import { PairTradesCard } from '@/components/ui/PairTradesCard'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -38,25 +38,24 @@ export function BacktestPage() {
 
   return (
     <>
-      <Header title="Backtest IA" icon={FlaskConical} more={<>
-        <Kpi label="Rendement" tip="Variation de l'équité du Bot IA sur la période rejouée.">
-          <b className={stats ? gainClass(stats.return_pct) : ''}>{stats ? `${signed(stats.return_pct)} %` : '–'}</b>
-        </Kpi>
-        <Kpi label="Buy & hold" tip="Rendement d'un simple achat conservé, sur les mêmes paires et la même période.">
-          <b className={stats ? gainClass(stats.hold_pct) : ''}>{stats ? `${signed(stats.hold_pct)} %` : '–'}</b>
-        </Kpi>
-        <Kpi label="Trades" tip="Positions clos pendant la période."><b>{stats ? stats.trades : '–'}</b></Kpi>
-        <Kpi label="Drawdown" tip="Pire baisse de l'équité depuis un sommet."><b>{stats ? `${fm(stats.max_drawdown_pct)} %` : '–'}</b></Kpi>
-      </>}>
-        <Kpi bare label="Statut">
-          <StatusBadge running={busy} paused={current?.status === 'paused'} />
-        </Kpi>
-        <Kpi label="Étapes" tip="Analyses du modèle faites sur le total prévu pour l'essai affiché.">
-          <b>{run && run.progress.steps ? `${run.progress.step}/${run.progress.steps}` : '–'}</b>
-        </Kpi>
-      </Header>
       <main className="layout">
         <div className="col">
+          <PageSummary>
+            <Kpi bare label="Statut">
+              <StatusBadge running={busy} paused={current?.status === 'paused'} />
+            </Kpi>
+            <Kpi label="Étapes" tip="Analyses du modèle faites sur le total prévu pour l'essai affiché.">
+              <b>{run && run.progress.steps ? `${run.progress.step}/${run.progress.steps}` : '–'}</b>
+            </Kpi>
+            <Kpi label="Rendement" tip="Variation de l'équité du Bot IA sur la période rejouée.">
+              <b className={stats ? gainClass(stats.return_pct) : ''}>{stats ? `${signed(stats.return_pct)} %` : '–'}</b>
+            </Kpi>
+            <Kpi label="Buy & hold" tip="Rendement d'un simple achat conservé, sur les mêmes paires et la même période.">
+              <b className={stats ? gainClass(stats.hold_pct) : ''}>{stats ? `${signed(stats.hold_pct)} %` : '–'}</b>
+            </Kpi>
+            <Kpi label="Trades" tip="Positions clos pendant la période."><b>{stats ? stats.trades : '–'}</b></Kpi>
+            <Kpi label="Drawdown" tip="Pire baisse de l'équité depuis un sommet."><b>{stats ? `${fm(stats.max_drawdown_pct)} %` : '–'}</b></Kpi>
+          </PageSummary>
           <BacktestForm busy={busy} paused={current?.status === 'paused'} />
           <BacktestQueue />
           <BacktestTabs />

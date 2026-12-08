@@ -59,7 +59,7 @@ React 19 + TypeScript + Vite. Un thème sombre (`styles/theme.css`) et des CSS m
 | `lib/learn/` | Tout le tutoriel : `methods`/`indicators` (signaux), `sim` (simulateur), `trials` (épreuves), `tunnel` (découpage en étapes), `coach`, `glossary`, `content/` (leçons par module). |
 | `stores/` | État global (zustand) : `aiStore`, `manualStore`, `proposalStore`, `backtestStore`, `marketStore`, `learnStore`, `activityStore`, `uiStore` (notifications et confirmations) ; `runAction` factorise « appeler l'API, notifier le résultat, recharger ». |
 | `hooks/` | `usePolling`, `useTradingSync`, `useReplaySession`, `useDismiss`, `useMaxRowsHeight`. |
-| `components/` | `ui/` (Card, Field, NumberInput, StatusBadge, Tip…), `layout/` (barre latérale par sections, bandeau), `chart/`, `trade/` (carte « Trade en cours » commune), `market/` (tableau + graphique), `ai/`, `trading/` (ticket, propositions du modèle), `backtest/` (formulaire, onglets, résultats, courbe), `exchanges/`, `learn/`. |
+| `components/` | `ui/` (Card, Field, NumberInput, StatusBadge, Tip…), `layout/` (barre latérale par sections, bloc d'indicateurs de page), `chart/`, `trade/` (carte « Trade en cours » commune), `market/` (tableau + graphique), `ai/`, `trading/` (ticket, propositions du modèle), `backtest/` (formulaire, onglets, résultats, courbe), `exchanges/`, `learn/`. |
 | `pages/` | Une page par route : `TradingPage` (accueil, route `/`), `AiPage`, `LearnPage`, `BacktestPage` (`/backtest`, section « Outils » du menu). |
 
 ### Conventions

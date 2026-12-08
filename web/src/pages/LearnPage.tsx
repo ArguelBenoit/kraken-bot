@@ -5,10 +5,8 @@ import { ChapterList } from '@/components/learn/ChapterList'
 import css from '@/components/learn/Learn.module.css'
 import { Passport } from '@/components/learn/Passport'
 import { Tunnel } from '@/components/learn/Tunnel'
-import { Header, Kpi } from '@/components/layout/Header'
 import { Card } from '@/components/ui/Card'
 import { LESSON_BY_ID, LESSONS } from '@/lib/learn/lessons'
-import { progress } from '@/lib/learn/trials'
 import { buildSteps, stepIndex } from '@/lib/learn/tunnel'
 import { useLearnStore } from '@/stores/learnStore'
 
@@ -56,29 +54,10 @@ function Welcome() {
 /** Page du tutoriel : sommaire ou chapitre en tunnel selon l'URL. */
 export function LearnPage() {
   const { id, step } = useParams()
-  const trials = useLearnStore((s) => s.trials)
-  const lessonsDone = useLearnStore((s) => s.lessonsDone)
   const load = useLearnStore((s) => s.load)
   useEffect(() => { void load() }, [load])
-  const p = progress(trials)
   const lesson = id ? LESSON_BY_ID[id] : undefined
   const steps = useMemo(() => (lesson ? buildSteps(lesson) : []), [lesson])
 
-  return (
-    <>
-      <Header title="Apprendre le trading" icon={GraduationCap} more={<>
-        <Kpi label="Épreuves validées" tip="Une épreuve par méthode. Objectif : toutes les valider.">
-          <b className={p.complete ? 't-ok' : ''}>{p.done} / {p.total}</b>
-        </Kpi>
-        <Kpi label="Leçons terminées" tip="Leçons dont le quiz est réussi.">
-          <b>{LESSONS.filter((l) => lessonsDone[l.id]).length} / {LESSONS.length}</b>
-        </Kpi>
-      </>}>
-        <Kpi bare label="Mode" tipRight={false} tip="Page 100 % simulation : aucun ordre n'est jamais envoyé, même si tu es en mode LIVE ailleurs.">
-          <b className="t-ac">PAPER UNIQUEMENT</b>
-        </Kpi>
-      </Header>
-      {lesson ? <Tunnel key={lesson.id} lesson={lesson} steps={steps} index={stepIndex(step, steps.length)} /> : <Welcome />}
-    </>
-  )
+  return lesson ? <Tunnel key={lesson.id} lesson={lesson} steps={steps} index={stepIndex(step, steps.length)} /> : <Welcome />
 }

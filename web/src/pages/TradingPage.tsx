@@ -1,8 +1,7 @@
-import { Crosshair } from 'lucide-react'
 import { useMemo } from 'react'
 import { MarketCard } from '@/components/market/MarketCard'
 import type { ChartLevel } from '@/lib/chartTypes'
-import { Header, Kpi } from '@/components/layout/Header'
+import { Kpi, PageSummary } from '@/components/layout/PageSummary'
 import { RegimeKpi } from '@/components/layout/RegimeKpi'
 import { LogCard } from '@/components/ui/LogCard'
 import { ModeSwitch } from '@/components/ui/ModeSwitch'
@@ -56,33 +55,32 @@ export function TradingPage() {
 
   return (
     <>
-      <Header title="Trading" icon={Crosshair} more={<>
-        <Kpi label="PnL réalisé" tip="Gains/pertes cumulés des positions déjà vendues, frais inclus.">
-          <b className={gainClass(status?.pnl ?? 0)}>{fm(status?.pnl)}</b>
-        </Kpi>
-        <Kpi label="PnL latent" tip="Gain ou perte des positions encore ouvertes, au prix actuel, frais de vente déduits.">
-          <b className={gainClass(status?.unrealized ?? 0)}>{status ? signed(status.unrealized) : '–'}</b>
-        </Kpi>
-        <Kpi label="Cash" tip={live ? 'Non suivi en live : voir ton solde Kraken.' : 'Stablecoin disponible (hors ordres limites en attente).'}>
-          <b>{live ? 'n/a' : fm(status?.cash)}</b>
-        </Kpi>
-        <Kpi label="Équité" tip="Cash + valeur des positions ouvertes au prix actuel.">
-          <b>{live ? 'n/a' : fm(status?.equity)}</b>
-        </Kpi>
-      </>}>
-        <Kpi bare label="Analyse" hidden={!analyzing}>
-          <StatusBadge running runningLabel="ANALYSE…" />
-        </Kpi>
-        <Kpi bare label="Mode" tipRight={false} tip="Paper = simulation, aucun argent engagé. LIVE = ordres réels sur ton compte Kraken (jamais testé).">
-          <ModeSwitch mode={status?.config.mode ?? 'paper'} onChange={(m) => void setMode(m)} />
-        </Kpi>
-        <RegimeKpi />
-        <Kpi label="Positions" tip="Positions ouvertes. En paper, leurs stops sont simulés par ce programme ; en live, le stop loss est posé chez Kraken (objectif et stop suiveur restent surveillés ici).">
-          <b>{status ? status.positions.length : '–'}</b>
-        </Kpi>
-      </Header>
       <main className="layout">
         <div className="col">
+          <PageSummary>
+            <Kpi bare label="Analyse" hidden={!analyzing}>
+              <StatusBadge running runningLabel="ANALYSE…" />
+            </Kpi>
+            <Kpi bare label="Mode" tip="Paper = simulation, aucun argent engagé. LIVE = ordres réels sur ton compte Kraken (jamais testé).">
+              <ModeSwitch mode={status?.config.mode ?? 'paper'} onChange={(m) => void setMode(m)} />
+            </Kpi>
+            <RegimeKpi />
+            <Kpi label="Positions" tip="Positions ouvertes. En paper, leurs stops sont simulés par ce programme ; en live, le stop loss est posé chez Kraken (objectif et stop suiveur restent surveillés ici).">
+              <b>{status ? status.positions.length : '–'}</b>
+            </Kpi>
+            <Kpi label="PnL réalisé" tip="Gains/pertes cumulés des positions déjà vendues, frais inclus.">
+              <b className={gainClass(status?.pnl ?? 0)}>{fm(status?.pnl)}</b>
+            </Kpi>
+            <Kpi label="PnL latent" tip="Gain ou perte des positions encore ouvertes, au prix actuel, frais de vente déduits.">
+              <b className={gainClass(status?.unrealized ?? 0)}>{status ? signed(status.unrealized) : '–'}</b>
+            </Kpi>
+            <Kpi label="Cash" tip={live ? 'Non suivi en live : voir ton solde Kraken.' : 'Stablecoin disponible (hors ordres limites en attente).'}>
+              <b>{live ? 'n/a' : fm(status?.cash)}</b>
+            </Kpi>
+            <Kpi label="Équité" tip="Cash + valeur des positions ouvertes au prix actuel.">
+              <b>{live ? 'n/a' : fm(status?.equity)}</b>
+            </Kpi>
+          </PageSummary>
           <OrderTicketCard />
           <ManualSettingsCard />
           <PairTradesCard id="manual-trades" trades={status?.trades ?? []} />

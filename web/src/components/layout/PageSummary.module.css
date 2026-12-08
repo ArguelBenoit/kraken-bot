@@ -1,0 +1,7 @@
+.summary { display: flex; flex-direction: column; gap: 8px; }
+.kpi { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bare { justify-content: flex-start; gap: 6px; }
+.kpi small { color: var(--mu); font-size: 12px; }
+.kpi b { font-size: 15px; text-align: right; }
+.kpi :global(.badge) { font-size: 13px; padding: 4px 11px; }
+.kpi :global(.sw) { font-size: 13px; gap: 10px; }

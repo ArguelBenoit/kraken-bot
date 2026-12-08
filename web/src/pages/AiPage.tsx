@@ -1,10 +1,9 @@
-import { Bot } from 'lucide-react'
 import { AiActiveConfig } from '@/components/ai/AiActiveConfig'
 import { AiControls } from '@/components/ai/AiControls'
 import { AiSettingsCard } from '@/components/ai/AiSettingsCard'
 import { DecisionsCard } from '@/components/ai/DecisionsCard'
 import { AiOpenTrades } from '@/components/ai/AiOpenTrades'
-import { Header, Kpi } from '@/components/layout/Header'
+import { Kpi, PageSummary } from '@/components/layout/PageSummary'
 import { RegimeKpi } from '@/components/layout/RegimeKpi'
 import { LogCard } from '@/components/ui/LogCard'
 import { PairTradesCard } from '@/components/ui/PairTradesCard'
@@ -29,30 +28,29 @@ export function AiPage() {
 
   return (
     <>
-      <Header title="Bot IA" icon={Bot} more={<>
-        <Kpi label="PnL réalisé" tip={AI_KPI_TIPS['PnL réalisé']}><Pnl v={status?.pnl} /></Kpi>
-        <Kpi label="PnL du jour" tip={AI_KPI_TIPS['PnL du jour']}><Pnl v={status?.day_pnl} /></Kpi>
-        <Kpi label="Gain total" tip={AI_KPI_TIPS['Gain total']}>{gainPct !== null ? <b className={gainClass(gainPct)}>{signed(gainPct)} %</b> : <b>–</b>}</Kpi>
-        <Kpi label="Équité" tip={AI_KPI_TIPS['Équité']}><b>{fm(status?.equity)}</b></Kpi>
-        <Kpi label="Appels IA" tip={AI_KPI_TIPS['Appels IA']}>
-          <b>{status ? `${status.usage.calls} / ${c?.max_calls_per_day ?? '∞'}` : '–'}</b>
-        </Kpi>
-      </>}>
-        <Kpi bare label="Mode" tip={AI_KPI_TIPS['Mode']} tipRight={false}>
-          <ModeSwitch mode={c?.mode ?? 'paper'} onChange={(m) => void setMode(m)} />
-        </Kpi>
-        <Kpi bare label="Statut">
-          <StatusBadge running={!!status?.running} runningLabel={status?.reviewing ? 'ANALYSE…' : 'EN COURS'} />
-        </Kpi>
-        <RegimeKpi />
-        <Kpi label="Positions" tip={AI_KPI_TIPS['Positions']}>
-          <b>{status ? `${status.positions.length} / ${c?.max_positions}` : '–'}</b>
-        </Kpi>
-      </Header>
       <main className="layout">
         <div className="col">
+          <PageSummary>
+            <Kpi bare label="Mode" tip={AI_KPI_TIPS['Mode']}>
+              <ModeSwitch mode={c?.mode ?? 'paper'} onChange={(m) => void setMode(m)} />
+            </Kpi>
+            <Kpi bare label="Statut">
+              <StatusBadge running={!!status?.running} runningLabel={status?.reviewing ? 'ANALYSE…' : 'EN COURS'} />
+            </Kpi>
+            <RegimeKpi />
+            <Kpi label="Positions" tip={AI_KPI_TIPS['Positions']}>
+              <b>{status ? `${status.positions.length} / ${c?.max_positions}` : '–'}</b>
+            </Kpi>
+            <Kpi label="PnL réalisé" tip={AI_KPI_TIPS['PnL réalisé']}><Pnl v={status?.pnl} /></Kpi>
+            <Kpi label="PnL du jour" tip={AI_KPI_TIPS['PnL du jour']}><Pnl v={status?.day_pnl} /></Kpi>
+            <Kpi label="Gain total" tip={AI_KPI_TIPS['Gain total']}>{gainPct !== null ? <b className={gainClass(gainPct)}>{signed(gainPct)} %</b> : <b>–</b>}</Kpi>
+            <Kpi label="Équité" tip={AI_KPI_TIPS['Équité']}><b>{fm(status?.equity)}</b></Kpi>
+            <Kpi label="Appels IA" tip={AI_KPI_TIPS['Appels IA']}>
+              <b>{status ? `${status.usage.calls} / ${c?.max_calls_per_day ?? '∞'}` : '–'}</b>
+            </Kpi>
+            {status && <AiActiveConfig status={status} />}
+          </PageSummary>
           {status && <AiControls status={status} />}
-          {status && <AiActiveConfig status={status} />}
           <AiSettingsCard />
         </div>
         <div className="col">
