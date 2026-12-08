@@ -7,6 +7,7 @@ un stop loss, le stop suiveur restent surveillés ici. Jamais exécuté sur un c
 Le modèle peut aussi ouvrir des **shorts** (vente à découvert en marge, calculs de `bots/positions.py`) si l'option `allow_short` est cochée (désactivée par défaut) : le short live n'a jamais été validé chez Kraken.
 """
 import threading
+import json
 import time
 from datetime import datetime
 
@@ -184,12 +185,16 @@ class AIBot:
             pairs = list(dict.fromkeys(c["pairs"] + [p["pair"] for p in s["positions"]]))
             market = [r for r in market_snapshot(c["timeframe"], pairs) if "error" not in r]
             self._rows = {r["pair"]: r for r in market}
-            if c["max_drawdown_pct"] is not None:
-                guards.drawdown_pct(s, self._equity(), time.time(), c["drawdown_days"])      # historique de l'équité pour le disjoncteur
-            system, user = prompt.build(c, s, self._price, market)
+            blocked = guards.block_reason(c, s, self._equity())              # enregistre aussi l'équité pour le disjoncteur
+            if blocked and not s["positions"]:
+                return self.log(f"Analyse sautée (aucune ouverture possible, rien à gérer) : {blocked}")
+            system, user = prompt.build(c, s, self._price, market, blocked=blocked)
             decision, tokens = call_tool(c["provider"], c["model"], system, user, prompt.DECIDE_TOOL, trace=trace, temperature=c["temperature"])
             self._count_usage(tokens)
-            results = [self._apply(a) for a in decision.get("actions", [])[:MAX_ACTIONS]]
+            actions = decision.get("actions", [])[:MAX_ACTIONS]
+            results = [self._apply(a) for a in actions]
+            results += self._correct(system, user, [a for a, r in zip(actions, results) if not r["ok"] and a.get("type") == "open" and guards.RATIO_REFUSAL in r["text"]],
+                                     [r["text"] for r in results if not r["ok"] and guards.RATIO_REFUSAL in r["text"]])
             self._record_decision(str(decision.get("market_view", "")), results, trace.get("exchange"))
             self.log(f"Analyse du modèle : {len(results)} action(s) proposée(s)")
         except LlmError as e:
@@ -206,6 +211,28 @@ class AIBot:
         finally:
             self.reviewing = False
             self._save()
+
+    def _correct(self, system, user, refused, reasons):
+        """Une seule relance du modèle quand des ouvertures sont refusées pour un objectif trop proche (gain/risque net) : on lui donne les motifs et il peut reproposer ces paires
+        avec un objectif plus lointain, ou renoncer. Renvoie les résultats des actions reproposées (liste vide sans relance)."""
+        c, s = self.config, self.state
+        if not refused or (c["max_calls_per_day"] is not None and s["usage"]["calls"] >= c["max_calls_per_day"]):
+            return []
+        pairs = {a.get("pair") for a in refused}
+        keep = ("pair", "type", "side", "strategy", "leverage", "stop_loss_pct", "take_profit_pct", "size_factor", "confidence")
+        lines = [f"- {json.dumps({k: a[k] for k in keep if k in a}, ensure_ascii=False)} → {t}" for a, t in zip(refused, reasons)]
+        feedback = ("\n\nTes ouvertures suivantes ont été REFUSÉES par le code :\n" + "\n".join(lines)
+                    + f"\nReprends uniquement ces paires, avec la même stratégie (parmi : {', '.join(c['strategies'])}) et le même stop : change seulement `take_profit_pct` "
+                    "(au moins l'objectif minimal indiqué), ou renonce (liste vide) si ce gain n'est pas réaliste.")
+        try:
+            decision, tokens = call_tool(c["provider"], c["model"], system, user + feedback, prompt.DECIDE_TOOL, temperature=c["temperature"])
+        except LlmError as e:
+            self.log(f"Relance après refus impossible : {e}")
+            return []
+        self._count_usage(tokens)
+        retried = [a for a in decision.get("actions", []) if a.get("type") == "open" and a.get("pair") in pairs][:MAX_ACTIONS]
+        results = [self._apply(a) for a in retried]
+        return [{**r, "text": "relance · " + r["text"]} for r in results]
 
     # ---------- exécution des actions proposées ----------
     def _equity(self):

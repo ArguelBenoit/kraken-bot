@@ -4,8 +4,8 @@ import time
 from datetime import datetime
 
 from server.bots import positions as pos
-from .config import PROFILES, STRATEGIES
-from .guards import RSI_LONG_MAX, RSI_SHORT_MIN
+from .config import PROFILES, STRATEGIES, round_trip_fee_pct
+from .guards import RSI_LONG_MAX, RSI_SHORT_MIN, min_target
 
 DECIDE_TOOL = {
     "name": "decide",
@@ -33,12 +33,24 @@ DECIDE_TOOL = {
 }
 
 
+def _ratio_rule(cfg, ratio):
+    """Règle du gain/risque net de frais, avec l'objectif minimal chiffré pour quelques stops (le modèle ne les calcule pas lui-même)."""
+    def examples(short):
+        return ", ".join(f"SL {sl} % → TP ≥ {min_target(cfg, sl, short):.1f} %" for sl in (2, 3, 4))
+    fees = round_trip_fee_pct(cfg, False), round_trip_fee_pct(cfg, True)
+    text = (f"- Frais aller-retour : achat {fees[0]:.2f} %" + (f", short {fees[1]:.2f} % (hors report)" if cfg["allow_short"] else "") + ". "
+            f"Avec un objectif, le code exige (TP − frais) ÷ (SL + frais) ≥ {ratio:g}, SANS quoi il refuse l'ordre. "
+            f"Objectif minimal pour un achat : {examples(False)}.")
+    if cfg["allow_short"]:
+        text += f" Pour un short : {examples(True)}."
+    return text + " Si le marché ne permet pas un tel objectif, n'ouvre pas.\n"
+
+
 def _system(cfg):
     profile = PROFILES[cfg["aggressiveness"]]
     strategies = "\n".join(f"- {name}: {STRATEGIES[name]}" for name in cfg["strategies"])
     ratio = cfg["min_reward_risk"]
-    ratio_rule = "" if ratio is None else (
-        f"- Avec un objectif, le rapport objectif ÷ stop loss doit valoir au moins {ratio:g} (ex. SL 3 % → TP ≥ {3 * ratio:g} %) : le code refuse l'ordre sinon.\n")
+    ratio_rule = "" if ratio is None else _ratio_rule(cfg, ratio)
     short_rule = "" if not cfg["allow_short"] else (
         f"- Short (`side: \"short\"`, levier 2 à {cfg['max_leverage']:g}) : vente à découvert en marge, la perte peut dépasser la mise et la position peut être liquidée si le prix monte ; "
         "frais de report toutes les 4 h. Stop loss et objectif sont inversés : le stop est AU-DESSUS de l'entrée, l'objectif EN DESSOUS. "
@@ -64,9 +76,10 @@ def _system(cfg):
         f"Stratégies autorisées :\n{strategies}\n\n"
         "Règles :\n"
         f"- Maximum {cfg['max_positions']} positions simultanées, une seule par paire. Respecte `free_slots`.\n"
-        "- Chaque `open` DOIT avoir un stop_loss_pct. Les frais font ≈0,5 % l'aller-retour : n'ouvre que si le gain visé "
-        "dépasse nettement ce coût et que le rapport gain/risque est favorable.\n"
+        "- Chaque `open` DOIT avoir un stop_loss_pct. N'ouvre que si le gain visé "
+        "dépasse nettement les frais et que le rapport gain/risque est favorable.\n"
         f"{ratio_rule}{short_rule}{extra}"
+        "- Si `ouvertures_bloquees` est présent, le code refuse TOUTE ouverture : ne propose que `close` ou `adjust` sur les positions ouvertes.\n"
         "- `close` pour sortir si la thèse est invalidée ; `adjust` pour resserrer stop/stop suiveur (un stop ne s'éloigne JAMAIS : le code refuse de l'élargir ou de le retirer) ou changer l'objectif. Les stops/TP sont aussi "
         "surveillés automatiquement entre deux analyses.\n"
         "- Ne force jamais un trade : une liste d'actions vide est une réponse valide et souvent la bonne.\n"
@@ -77,7 +90,7 @@ def _system(cfg):
     return text
 
 
-def _context(cfg, state, price_of, market, now):
+def _context(cfg, state, price_of, market, now, blocked=None):
     positions = []
     for p in state["positions"]:
         px = price_of(p)
@@ -92,9 +105,11 @@ def _context(cfg, state, price_of, market, now):
             "cash_available": round(state["cash"], 2) if cfg["mode"] == "paper" else None,
             "base_order_size": cfg["order_size"], "fee_pct_per_order": cfg["fee_pct"],
             **({"shorts_autorises": True, "levier_max": cfg["max_leverage"], "short_fee_pct_per_order": cfg["short_fee_pct"]} if cfg["allow_short"] else {}),
+            **({"ouvertures_bloquees": blocked} if blocked else {}),
             "day_pnl": round(state["day_pnl"], 2), "market": market}
 
 
-def build(cfg, state, price_of, market, now=None):
-    """(prompt système, message utilisateur JSON) pour un cycle d'analyse. `price_of(position)` donne le prix actuel ; `now` = instant simulé (secondes, backtest), sinon l'heure réelle."""
-    return _system(cfg), json.dumps(_context(cfg, state, price_of, market, now or time.time()), ensure_ascii=False)
+def build(cfg, state, price_of, market, now=None, blocked=None):
+    """(prompt système, message utilisateur JSON) pour un cycle d'analyse. `price_of(position)` donne le prix actuel ; `now` = instant simulé (secondes, backtest), sinon l'heure réelle.
+    `blocked` = motif qui interdit toute ouverture (le modèle ne peut alors que gérer ses positions)."""
+    return _system(cfg), json.dumps(_context(cfg, state, price_of, market, now or time.time(), blocked), ensure_ascii=False)

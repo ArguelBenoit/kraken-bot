@@ -11,6 +11,7 @@ MAX_TP_PCT, MAX_TRAIL_PCT = 100, 50
 MAX_SHORT_TP_PCT = 95             # un short ne peut pas gagner plus de 100 % : l'objectif reste en dessous
 RSI_SHORT_MIN, RSI_LONG_MAX = 25, 70      # pas de short en survente (rebond probable), pas d'achat en surachat (repli probable)
 STOP_REASONS = ("stop", "liquidation simulée")   # débuts des motifs de fermeture imposés par un stop ou une liquidation (ni l'objectif, ni le modèle, ni une fermeture manuelle)
+RATIO_REFUSAL = "gain/risque net"   # début du motif de refus d'un objectif trop proche (le seul que le modèle peut corriger en reproposant)
 SHORT_CONF_BONUS = 0.1            # un short exige plus de confiance que l'achat du même profil (risque non plafonné)
 
 
@@ -18,6 +19,12 @@ def net_ratio(cfg, take_profit, stop, short):
     """Rapport gain/risque net de frais : (TP − frais aller-retour) ÷ (SL + frais aller-retour), en % du montant. Les frais réduisent le gain ET augmentent la perte."""
     fees = round_trip_fee_pct(cfg, short)
     return (take_profit - fees) / (stop + fees)
+
+
+def min_target(cfg, stop, short):
+    """Objectif minimal (%) accepté pour ce stop : (TP − frais) ÷ (SL + frais) ≥ minimum, soit TP ≥ minimum × (SL + frais) + frais. Sans minimum : 0."""
+    fees = round_trip_fee_pct(cfg, short)
+    return 0 if cfg["min_reward_risk"] is None else cfg["min_reward_risk"] * (stop + fees) + fees
 
 
 def too_low_ratio(cfg, take_profit, stop, short):
@@ -40,6 +47,17 @@ def drawdown_pct(state, equity, now, days):
     history.append((now, equity))
     state["equity_hist"] = history[-5000:]
     return (equity / max(eq for _, eq in history) - 1) * 100
+
+
+def block_reason(cfg, state, equity=None, now=None):
+    """Motif pour lequel AUCUNE ouverture n'est possible pour l'instant (disjoncteur d'équité, perte journalière max), ou None. Ne dépend pas de la proposition : sert aussi à ne pas interroger le modèle pour rien."""
+    if cfg["max_drawdown_pct"] is not None:
+        drop = drawdown_pct(state, equity, time.time() if now is None else now, cfg["drawdown_days"])
+        if drop <= -cfg["max_drawdown_pct"]:
+            return f"disjoncteur : l'équité a perdu {-drop:.1f} % depuis son plus haut des {cfg['drawdown_days']} derniers jours (limite {cfg['max_drawdown_pct']:g} %)"
+    if cfg["max_daily_loss_pct"] is not None and state["day_pnl"] <= -cfg["budget"] * cfg["max_daily_loss_pct"] / 100:
+        return "perte journalière max atteinte"
+    return None
 
 
 def vet_open(cfg, state, action, market=None, equity=None, now=None):
@@ -76,15 +94,12 @@ def vet_open(cfg, state, action, market=None, equity=None, now=None):
     rsi = row.get("rsi14")
     if rsi is not None and (rsi < RSI_SHORT_MIN if short else rsi > RSI_LONG_MAX):
         return None, f"RSI {rsi:g} : short refusé en survente (< {RSI_SHORT_MIN})" if short else f"RSI {rsi:g} : achat refusé en surachat (> {RSI_LONG_MAX})"
-    if cfg["max_drawdown_pct"] is not None:
-        drop = drawdown_pct(state, equity, time.time() if now is None else now, cfg["drawdown_days"])
-        if drop <= -cfg["max_drawdown_pct"]:
-            return None, f"disjoncteur : l'équité a perdu {-drop:.1f} % depuis son plus haut des {cfg['drawdown_days']} derniers jours (limite {cfg['max_drawdown_pct']:g} %)"
+    blocked = block_reason(cfg, state, equity, now)
+    if blocked:
+        return None, blocked
     min_conf = min(profile["min_conf"] + (SHORT_CONF_BONUS if short else 0), 0.95)
     if confidence < min_conf:
         return None, f"confiance {confidence:.2f} < minimum {min_conf:.2f} ({cfg['aggressiveness']}{', short' if short else ''})"
-    if cfg["max_daily_loss_pct"] is not None and state["day_pnl"] <= -cfg["budget"] * cfg["max_daily_loss_pct"] / 100:
-        return None, "perte journalière max atteinte"
     stop = float(action.get("stop_loss_pct") or 0)
     if stop <= 0:
         return None, "stop loss obligatoire"
@@ -100,8 +115,8 @@ def vet_open(cfg, state, action, market=None, equity=None, now=None):
         return None, f"objectif négatif ({take_profit:g} %) : `take_profit_pct` est une distance positive en %, même pour un short"
     take_profit = min(take_profit, MAX_SHORT_TP_PCT if short else MAX_TP_PCT)
     if take_profit and too_low_ratio(cfg, take_profit, stop, short):
-        return None, (f"gain/risque net {net_ratio(cfg, take_profit, stop, short):.2f} < minimum {cfg['min_reward_risk']:g} "
-                      f"(TP {take_profit:g} % / SL {stop:g} %, frais {round_trip_fee_pct(cfg, short):.2f} % aller-retour)")
+        return None, (f"{RATIO_REFUSAL} {net_ratio(cfg, take_profit, stop, short):.2f} < minimum {cfg['min_reward_risk']:g} "
+                      f"(TP {take_profit:g} % / SL {stop:g} %, frais {round_trip_fee_pct(cfg, short):.2f} % aller-retour) : objectif minimal {min_target(cfg, stop, short):.1f} % pour ce stop")
     factor = min(max(float(action.get("size_factor", 1)), MIN_SIZE_FACTOR), profile["size_max"])
     size = cfg["order_size"] * factor                       # long : montant dépensé ; short : montant vendu (la garantie en est une fraction)
     invested = sum(p["size"] if pos.is_short(p) else p["cost"] for p in state["positions"])

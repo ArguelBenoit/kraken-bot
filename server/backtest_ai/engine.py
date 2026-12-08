@@ -81,7 +81,10 @@ class Replay:
             raise StopRun(f"plafond de {self.max_calls} appels atteint")
         market = self._market(i)
         self.rows = {r["pair"]: r for r in market}
-        system, user = prompt.build(self.cfg, self.state, lambda p: self.candles[p["pair"]][i][1], market, now=t)
+        blocked = guards.block_reason(self.cfg, self.state, self._equity(i), t)
+        if blocked and not self.state["positions"]:
+            return                                                      # aucune ouverture possible et rien à gérer : inutile d'interroger le modèle
+        system, user = prompt.build(self.cfg, self.state, lambda p: self.candles[p["pair"]][i][1], market, now=t, blocked=blocked)
         try:
             decision, tokens = call_tool(self.cfg["provider"], self.cfg["model"], system, user, prompt.DECIDE_TOOL, cancel=self.cancel, temperature=self.cfg["temperature"])
         except LlmError as e:
