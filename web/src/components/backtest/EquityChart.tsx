@@ -19,8 +19,8 @@ export function EquityChart({ runId, equity }: { runId: string; equity: [number,
   useEffect(() => {
     if (!el.current) return
     const chart = createChart(el.current, CHART_OPTIONS)
-    const hold = chart.addLineSeries({ ...indicatorLine('#7d7a6c', true), lastValueVisible: true })
-    const bot = chart.addLineSeries({ color: '#ff7a1a', lineWidth: 2, priceLineVisible: false })
+    const hold = chart.addLineSeries({ ...indicatorLine('#6a7595', true), lastValueVisible: true })
+    const bot = chart.addLineSeries({ color: '#5566f6', lineWidth: 2, priceLineVisible: false })
     refs.current = { chart, bot, hold }
     return () => {
       chart.remove()
@@ -41,7 +41,7 @@ export function EquityChart({ runId, equity }: { runId: string; equity: [number,
   }, [equity, runId])
 
   return (
-    <Card id="bt-equity" title="Équité" icon={LineChart} actions={<span className="t-mu"><span className="t-ac">━</span> Bot IA · <span>┅</span> buy & hold</span>}>
+    <Card id="bt-equity" title="Équité" icon={LineChart} actions={<span className="t-mu"><span className="t-ac">━</span> Autopilot · <span>┅</span> buy & hold</span>}>
       <div ref={el} style={chartBox(280)} />
     </Card>
   )

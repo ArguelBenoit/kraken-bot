@@ -18,7 +18,7 @@ import { useBacktestStore } from '@/stores/backtestStore'
 
 const BT_POLL_MS = 2000
 
-/** Page annexe du Bot IA : rejoue le modèle et ses garde-fous sur des bougies passées, sans ordre réel. Accessible depuis la section « Outils » du menu ; un onglet par essai. */
+/** Page annexe du Bot IA : rejoue le modèle et ses garde-fous sur des bougies passées, sans ordre réel. Accessible depuis la section « Trading IA » du menu ; un onglet par essai. */
 export function BacktestPage() {
   const refresh = useBacktestStore((s) => s.refresh)
   const status = useBacktestStore((s) => s.status)
@@ -47,7 +47,7 @@ export function BacktestPage() {
             <Kpi label="Étapes" tip="Analyses du modèle faites sur le total prévu pour l'essai affiché.">
               <b>{run && run.progress.steps ? `${run.progress.step}/${run.progress.steps}` : '–'}</b>
             </Kpi>
-            <Kpi label="Rendement" tip="Variation de l'équité du Bot IA sur la période rejouée.">
+            <Kpi label="Rendement" tip="Variation de l'équité de l’Autopilot sur la période rejouée.">
               <b className={stats ? gainClass(stats.return_pct) : ''}>{stats ? `${signed(stats.return_pct)} %` : '–'}</b>
             </Kpi>
             <Kpi label="Buy & hold" tip="Rendement d'un simple achat conservé, sur les mêmes paires et la même période.">
@@ -61,7 +61,7 @@ export function BacktestPage() {
           <BacktestTabs />
         </div>
         <div className="col">
-          {!run && <Card title="Aucun backtest" icon={Info}>Aucun backtest pour le moment : règle les paramètres à gauche puis lance un backtest. Le modèle choisi rejoue la période, bougie après bougie, avec les vrais garde-fous du Bot IA.</Card>}
+          {!run && <Card id="bt-empty" title="Aucun backtest" icon={Info}>Aucun backtest pour le moment : règle les paramètres à gauche puis lance un backtest. Le modèle choisi rejoue la période, bougie après bougie, avec les vrais garde-fous de l’Autopilot.</Card>}
           {run && <BacktestProgress run={run} />}
           {stats && run && <BacktestStatsCard s={stats} maxPositions={run.params.max_positions} />}
           {run && run.equity.length > 0 && <EquityChart runId={run.id} equity={run.equity} />}

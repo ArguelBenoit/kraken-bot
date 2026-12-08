@@ -27,7 +27,7 @@ function readEmas(): number[] {
   try { return JSON.parse(localStorage.getItem(EMA_KEY) ?? '[]') } catch { return [] }
 }
 
-/** Tableau du marché + graphique de la paire sélectionnée. Le sélecteur « Bougie » pilote les deux. */
+/** Deux blocs : tableau du marché et graphique de la paire sélectionnée. Le sélecteur « Bougie » du premier pilote les deux. */
 export function MarketCard({ tradeLabel, onTrade, onSelect, levels }: Props) {
   const tf = useMarketStore((s) => s.tf)
   const info = useMarketStore((s) => s.info)
@@ -57,21 +57,19 @@ export function MarketCard({ tradeLabel, onTrade, onSelect, levels }: Props) {
   )
 
   return (
-    <Card title="Marché — où trader ?" icon={ChartColumn} actions={actions}>
-      <ScanTable tradeLabel={tradeLabel} onTrade={onTrade} onSelect={onSelect} />
-      <h2 className={`card-title ${css.chartTitle}`}>
-        <span>
-          <ChartCandlestick className="ic" />
-          Graphique <span>{chart ? `— ${pairLabel(chart.pair)} · ${chart.tf} min · RSI en bas` : ''}</span>
-        </span>
-      </h2>
-      <div className="chips">
-        {EMA_LINES.map((e) => (
-          <button key={e.n} type="button" className="chip" style={emas.includes(e.n) ? { borderColor: e.color, color: e.color } : undefined}
-            onClick={() => toggleEma(e.n)}>{e.label}</button>
-        ))}
-      </div>
-      <PriceChart data={chart} levels={levels} emas={emas} />
-    </Card>
+    <>
+      <Card id="manual-market" title="Marché — où trader ?" icon={ChartColumn} actions={actions}>
+        <ScanTable tradeLabel={tradeLabel} onTrade={onTrade} onSelect={onSelect} />
+      </Card>
+      <Card id="manual-chart" title={chart ? `Graphique — ${pairLabel(chart.pair)} · ${chart.tf} min · RSI en bas` : 'Graphique'} icon={ChartCandlestick}>
+        <div className="chips">
+          {EMA_LINES.map((e) => (
+            <button key={e.n} type="button" className="chip" style={emas.includes(e.n) ? { borderColor: e.color, color: e.color } : undefined}
+              onClick={() => toggleEma(e.n)}>{e.label}</button>
+          ))}
+        </div>
+        <PriceChart data={chart} levels={levels} emas={emas} />
+      </Card>
+    </>
   )
 }

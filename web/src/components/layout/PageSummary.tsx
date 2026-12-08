@@ -16,6 +16,11 @@ interface KpiProps {
   children: ReactNode
 }
 
+/** Deux indicateurs sur la même ligne : le premier à gauche, le second en bout de ligne. */
+export function KpiRow({ children }: { children: ReactNode }) {
+  return <div className={css.row}>{children}</div>
+}
+
 /** Un indicateur du bloc : libellé + infobulle à gauche et valeur à droite, ou (`bare`) seulement la valeur et son aide. */
 export function Kpi({ label, tip, hidden, bare, children }: KpiProps) {
   if (hidden) return null

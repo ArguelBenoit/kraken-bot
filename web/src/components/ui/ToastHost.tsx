@@ -23,7 +23,7 @@ function ToastItem({ t }: { t: Toast }) {
   )
 }
 
-/** Pile de notifications en bas à droite : succès (vert), erreur (rouge), information (orange). Un clic ferme un message. */
+/** Pile de notifications en bas à droite : succès (vert), erreur (rouge), information (bleu). Un clic ferme un message. */
 export function ToastHost() {
   const toasts = useUiStore((s) => s.toasts)
   return (

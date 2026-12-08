@@ -27,7 +27,7 @@ const duration = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${String
 
 /** Résumé d'un essai en attente, en une ligne. */
 function label(p: BtQueueItem['params'], scenarios: BtScenario[]): string {
-  const fee = p.fee_pct == null ? 'frais Bot IA' : p.fee_pct === 0 && !p.short_fee_pct ? 'sans frais' : `frais ${p.fee_pct} %`
+  const fee = p.fee_pct == null ? 'frais Autopilot' : p.fee_pct === 0 && !p.short_fee_pct ? 'sans frais' : `frais ${p.fee_pct} %`
   return `${marketLabel(p.end ?? '', scenarios).split(' (')[0]} · ${p.days} j · ${p.allow_short ? 'shorts' : 'achats seuls'} · ${fee}`
 }
 

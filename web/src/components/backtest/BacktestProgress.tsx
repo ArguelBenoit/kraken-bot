@@ -26,7 +26,7 @@ export function BacktestProgress({ run }: { run: BtRun }) {
   const active = isActive(status)
   const percent = p.steps ? Math.min(100, (p.step / p.steps) * 100) : 0
   return (
-    <Card title={`Essai ${run.id} · ${BT_LABEL[status]}`} icon={Hourglass}>
+    <Card id="bt-progress" title={`Essai ${run.id} · ${BT_LABEL[status]}`} icon={Hourglass}>
       {active && (
         <>
           <div className={css.bar}><div className={css.fill} style={{ width: `${percent}%` }} /></div>

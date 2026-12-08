@@ -56,9 +56,9 @@ export const METHODS: Record<MethodId, MethodMeta> = {
 const BLUE = '#4aa3ff'
 const PURPLE = '#d58bff'
 const ACCENT = '#ff7a1a'
-const GREY = '#7d7a6c'
-const GREEN = '#3ddc84'
-const RED = '#ff4d4d'
+const GREY = '#6a7595'
+const GREEN = '#4ade9f'
+const RED = '#ff6b8b'
 
 const f = (v: number | null | undefined, d = 1) => (v == null ? '–' : v.toFixed(d))
 const flags = (n: number) => Array.from({ length: n }, () => false)

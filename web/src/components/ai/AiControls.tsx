@@ -27,7 +27,7 @@ export function AiControls({ status }: { status: AiStatus }) {
   }
   const tokens = `Tokens du jour : ${usage.in} entrée / ${usage.out} sortie`
   return (
-    <Card title="Contrôles" icon={Power}>
+    <Card id="ai-controls" title="Contrôles" icon={Power}>
       <div className="row">
         {!running && <Button onClick={() => void control('start')}><Play className="ic f mr" />Démarrer</Button>}
         {running && <Button variant="ko" onClick={() => void control('stop')}><Square className="ic f mr" />Stop</Button>}

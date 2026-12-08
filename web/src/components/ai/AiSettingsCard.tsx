@@ -28,14 +28,14 @@ export function AiSettingsCard() {
   const status = useAiStore((s) => s.status)
   const draft = useAiStore((s) => s.draft)
   const { setField, toggleIn, save, restore, applyPreset } = useAiStore.getState()
-  if (!status || !draft) return <Card title="Réglages IA" icon={Settings}>Chargement…</Card>
+  if (!status || !draft) return <Card id="ai-settings" title="Réglages IA" icon={Settings}>Chargement…</Card>
 
   const { options, key_ok, credit_low } = status
   const provider = options.providers[draft.provider]
   const unsaved = changedKeys(draft, status.config).length
 
   return (
-    <Card title="Réglages IA" icon={Settings}>
+    <Card id="ai-settings" title="Réglages IA" icon={Settings}>
       <AiWarnings keyOk={key_ok} keyEnv={provider?.env ?? ''} creditLow={credit_low} />
 
       <form onSubmit={(e) => { e.preventDefault(); void save() }}>

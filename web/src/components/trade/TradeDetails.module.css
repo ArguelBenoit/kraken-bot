@@ -3,7 +3,7 @@
 .wrap:hover .btn, .btn:focus-visible { color: var(--ac); }
 .pop {
   display: none; position: absolute; right: 0; top: 28px; z-index: 80; width: 360px; padding: 10px 12px;
-  background: #000; border: 1px solid var(--ac); box-shadow: 0 8px 24px #000c;
+  background: var(--solid); border: 1px solid var(--ac); box-shadow: 0 8px 24px #000c;
   font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--tx); text-align: left;
 }
 .wrap:hover .pop, .wrap:focus-within .pop { display: block; }

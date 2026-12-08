@@ -40,7 +40,7 @@ Les 60 derniers appels du Bot IA sont gardés dans `data/ai_exchanges.json` (con
 | `GET /api/exchanges/<id>` | Un échange du Bot IA (`system`, `user`, `response`, `usage`, `error`, modèle, état, durée) ; 404 s'il a été oublié. L'identifiant est le champ `exchange` d'une décision. |
 | `GET /api/backtest/<id>/exchange/<n>` | L'échange n° `n` d'un essai (`exchange` d'une décision) ; 404 pour un essai fait avant leur enregistrement. |
 
-## Backtest du Bot IA (page annexe `/backtest`, section « Outils » du menu)
+## Backtest du Bot IA (page annexe `/backtest`, section « Trading IA » du menu)
 
 Rejoue le modèle et les garde-fous du Bot IA sur les 720 dernières bougies Kraken ; paper uniquement, aucun ordre, l'état du vrai bot n'est jamais touché. Un seul essai à la fois ; les 15 derniers sont gardés dans `ai_backtests.json`.
 

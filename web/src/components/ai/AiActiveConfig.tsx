@@ -27,7 +27,7 @@ export function AiActiveConfig({ status }: { status: AiStatus }) {
           )
         })}
       </dl>
-      {changed.length > 0 && <div className="hint" style={{ marginTop: 8 }}>Les valeurs en orange sont modifiées dans le formulaire mais pas enregistrées : le bot applique encore celles de gauche.</div>}
+      {changed.length > 0 && <div className="hint" style={{ marginTop: 8 }}>Les valeurs en bleu sont modifiées dans le formulaire mais pas enregistrées : le bot applique encore celles de gauche.</div>}
     </Accordion>
   )
 }

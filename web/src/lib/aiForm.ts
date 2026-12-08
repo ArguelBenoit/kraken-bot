@@ -36,7 +36,7 @@ export const RHYTHM_FIELDS: NumberField[] = [
 /** Capital et limites de perte (affichés après le nombre de trades en parallèle). */
 export const MONEY_FIELDS: NumberField[] = [
   { name: 'budget', label: 'Budget alloué',
-    tip: "Capital réservé au Bot IA. En paper, c'est le cash de départ simulé. Sert de base aux pourcentages d'exposition et de perte journalière." },
+    tip: "Capital réservé à l’Autopilot. En paper, c'est le cash de départ simulé. Sert de base aux pourcentages d'exposition et de perte journalière." },
   { name: 'order_size', label: 'Montant par trade',
     tip: "Montant de base engagé par trade (en stablecoin). Le modèle peut le moduler selon sa confiance, dans la limite imposée par l'agressivité (de 0,6× à 1,5×)." },
   { name: 'max_exposure_pct', label: 'Exposition max (% budget)', empty: 'illimitée',

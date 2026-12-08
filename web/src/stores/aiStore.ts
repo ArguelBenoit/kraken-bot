@@ -7,8 +7,8 @@ import { toast } from './uiStore'
 
 /** Message de succès de chaque commande du bot. */
 const CONTROL_DONE = {
-  start: 'Bot IA démarré',
-  stop: 'Bot IA arrêté',
+  start: 'Autopilot démarré',
+  stop: 'Autopilot arrêté',
   analyze: 'Analyse lancée',
   liquidate: 'Toutes les positions ont été fermées',
   reset: 'Portefeuille du bot IA réinitialisé',

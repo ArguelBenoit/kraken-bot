@@ -20,7 +20,7 @@ export function BacktestForm({ busy, paused }: { busy: boolean; paused: boolean 
   const status = useBacktestStore((s) => s.status)
   const draft = useBacktestStore((s) => s.draft)
   const { setField, toggleIn, applyPreset, start, enqueue, cancel, pause, resume } = useBacktestStore.getState()
-  if (!status || !draft) return <Card title="Paramètres" icon={FlaskConical}>Chargement…</Card>
+  if (!status || !draft) return <Card id="bt-form" title="Paramètres" icon={FlaskConical}>Chargement…</Card>
 
   const { options } = status
   const tf = Number(draft.timeframe)
@@ -98,13 +98,13 @@ export function BacktestForm({ busy, paused }: { busy: boolean; paused: boolean 
         </Accordion>
 
         <label className="field block">
-          <span>Consignes libres pour le modèle (optionnel)<Tip text="Texte ajouté au prompt du modèle (500 caractères max), comme dans les réglages du Bot IA." /></span>
+          <span>Consignes libres pour le modèle (optionnel)<Tip text="Texte ajouté au prompt du modèle (500 caractères max), comme dans les réglages de l’Autopilot." /></span>
           <textarea rows={3} maxLength={500} value={draft.notes} onChange={(e) => setField('notes', e.target.value)} placeholder="Ex : évite les memecoins, privilégie BTC et ETH" />
         </label>
 
         <div className="hint">
           {tooLong ? <b className="t-ko">{`Durée trop longue pour des bougies de ${tf} min (max ${maxDays} jours).`}</b> : `≈ ${calls} analyses, donc ≈ ${calls} appels au modèle.`}
-          {' '}Valeurs de départ = réglages enregistrés du Bot IA, qui ne sont jamais modifiés. Aucun ordre réel.
+          {' '}Valeurs de départ = réglages enregistrés de l’Autopilot, qui ne sont jamais modifiés. Aucun ordre réel.
         </div>
         <div className="row">
           {busy

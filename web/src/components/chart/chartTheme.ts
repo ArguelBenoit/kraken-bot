@@ -3,10 +3,10 @@ import type { ChartLevel } from '@/lib/chartTypes'
 
 /** Options communes de tous les graphiques : fond sombre, grilles discrètes, taille automatique. */
 export const CHART_OPTIONS = {
-  layout: { background: { color: '#0b0b0b' }, textColor: '#7d7a6c', fontFamily: 'ui-monospace,DejaVu Sans Mono,monospace' },
-  grid: { vertLines: { color: '#161616' }, horzLines: { color: '#161616' } },
-  timeScale: { timeVisible: true, borderColor: '#262626' },
-  rightPriceScale: { borderColor: '#262626' },
+  layout: { background: { color: 'transparent' }, textColor: '#6a7595', fontFamily: 'ui-monospace,DejaVu Sans Mono,monospace' },
+  grid: { vertLines: { color: '#4a5cb014' }, horzLines: { color: '#4a5cb014' } },
+  timeScale: { timeVisible: true, borderColor: '#4a5cb029' },
+  rightPriceScale: { borderColor: '#4a5cb029' },
   autoSize: true,
 } as const
 
@@ -17,7 +17,7 @@ export const chartBox = (height: number, extra: Record<string, string | number> 
 
 /** Couleurs des bougies : vert à la hausse, rouge à la baisse. */
 export const CANDLE_STYLE = {
-  upColor: '#3ddc84', downColor: '#ff4d4d', borderVisible: false, wickUpColor: '#3ddc84', wickDownColor: '#ff4d4d',
+  upColor: '#4ade9f', downColor: '#ff6b8b', borderVisible: false, wickUpColor: '#4ade9f', wickDownColor: '#ff6b8b',
 } as const
 
 /** Options d'une ligne de niveau en pointillés, avec son étiquette sur l'axe des prix. */

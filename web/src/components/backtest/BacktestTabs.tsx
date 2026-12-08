@@ -39,7 +39,7 @@ export function BacktestTabs() {
   }
 
   return (
-    <Card title="Essais" icon={History}>
+    <Card id="bt-tabs" title="Essais" icon={History}>
       {trends.length > 1 && (
         <div className={css.filters}>
           {['', ...trends].map((t) => {

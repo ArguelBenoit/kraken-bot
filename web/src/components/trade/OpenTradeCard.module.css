@@ -1,6 +1,6 @@
-.card { border: 2px solid var(--ac); background: linear-gradient(180deg, #1f0f05, var(--card) 90px); box-shadow: 0 0 14px #ff7a1a33; padding: 10px 14px; }
-.card.up { border-color: var(--ok); background: linear-gradient(180deg, #07210f, var(--card) 90px); box-shadow: 0 0 16px #3ddc8444; }
-.card.dn { border-color: var(--ko); background: linear-gradient(180deg, #260909, var(--card) 90px); box-shadow: 0 0 16px #ff4d4d44; }
+.card { border: 2px solid var(--ac); background: linear-gradient(180deg, var(--sel), var(--card) 90px); box-shadow: 0 0 14px #5566f633; padding: 10px 14px; }
+.card.up { border-color: var(--ok); background: linear-gradient(180deg, var(--ok-bg), var(--card) 90px); box-shadow: 0 0 16px #4ade9f44; }
+.card.dn { border-color: var(--ko); background: linear-gradient(180deg, var(--ko-bg), var(--card) 90px); box-shadow: 0 0 16px #ff6b8b44; }
 .card :global(.card-title) { margin-bottom: 8px; font-size: 15px; letter-spacing: 0.06em; color: var(--tx); }
 .pct { font-size: 20px; line-height: 1; letter-spacing: 0; margin-right: 6px; }
 .gaugeWrap { position: relative; margin: 8px 0 6px; padding: 18px 0 24px; }
@@ -12,7 +12,7 @@
 .nowLabel.mid { transform: translateX(-50%); }
 .nowLabel.left { left: 0; }
 .nowLabel.right { right: 0; }
-.gauge { position: relative; height: 14px; background: linear-gradient(90deg, #3a1414, #1a1a1a 50%, #133a22); border: 1px solid var(--bd); }
+.gauge { position: relative; height: 14px; background: linear-gradient(90deg, #3a1414, var(--inset) 50%, #133a22); border: 1px solid var(--bd); }
 .fill { position: absolute; top: 0; bottom: 0; }
 .entry { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--tx); }
 .now { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--ac); box-shadow: 0 0 0 1px #000; }

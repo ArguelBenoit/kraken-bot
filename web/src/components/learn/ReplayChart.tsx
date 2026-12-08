@@ -86,7 +86,7 @@ export function ReplayChart({ candles, lines = [], sub, markers = [], levels = [
     for (const l of lines) r.lines.get(l.id)?.setData(pts(l.data, candles))
     if (sub) {
       for (const l of sub.lines) r.subLines.get(l.id)?.setData(pts(l.data, candles))
-      if (r.hist && sub.histogram) r.hist.setData(pts(sub.histogram, candles).map((p) => ({ ...p, color: p.value >= 0 ? '#3ddc8499' : '#ff4d4d99' })))
+      if (r.hist && sub.histogram) r.hist.setData(pts(sub.histogram, candles).map((p) => ({ ...p, color: p.value >= 0 ? '#4ade9f99' : '#ff6b8b99' })))
     }
     if (win > 0) r.main.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 1 - win), to: n - 1 + 6 })
     else r.main.timeScale().fitContent()

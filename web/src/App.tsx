@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
-import { AiPage } from '@/pages/AiPage'
+import { AutopilotPage } from '@/pages/AutopilotPage'
 import { BacktestPage } from '@/pages/BacktestPage'
 import { LearnPage } from '@/pages/LearnPage'
 import { TradingPage } from '@/pages/TradingPage'
@@ -11,7 +11,7 @@ export function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route path="/" element={<TradingPage />} />
-        <Route path="/ai" element={<AiPage />} />
+        <Route path="/autopilot" element={<AutopilotPage />} />
         <Route path="/backtest" element={<BacktestPage />} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/learn/:id" element={<LearnPage />} />

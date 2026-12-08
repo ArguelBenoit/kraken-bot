@@ -21,9 +21,9 @@ function Row({ label, tip, children }: { label: string; tip: string; children: R
 /** Chiffres d'un essai : rendement face au buy & hold, qualité des trades, risque, frais et consommation du modèle. */
 export function BacktestStatsCard({ s, maxPositions }: { s: BtStats; maxPositions: number }) {
   return (
-    <Card title="Résultats" icon={BarChart3}>
+    <Card id="bt-stats" title="Résultats" icon={BarChart3}>
       <table className={css.stats}><tbody>
-        <Row label="Rendement du Bot IA" tip="Variation de l'équité (cash + positions) entre le début et la fin de la période, frais compris."><b className={gainClass(s.return_pct)}>{pct(s.return_pct)}</b> ({signed(s.pnl)})</Row>
+        <Row label="Rendement de l’Autopilot" tip="Variation de l'équité (cash + positions) entre le début et la fin de la période, frais compris."><b className={gainClass(s.return_pct)}>{pct(s.return_pct)}</b> ({signed(s.pnl)})</Row>
         <Row label="Buy & hold" tip="Même capital réparti à parts égales sur les paires, acheté au début et conservé. Si le bot ne fait pas mieux, il n'apporte rien."><b className={gainClass(s.hold_pct)}>{pct(s.hold_pct)}</b></Row>
         <Row label="Écart avec le buy & hold" tip="Rendement du bot moins celui du buy & hold : positif = le bot a fait mieux."><b className={gainClass(s.return_pct - s.hold_pct)}>{pct(s.return_pct - s.hold_pct)}</b></Row>
         {s.peak_pct != null && <Row label="Gain maximum (pic)" tip="Meilleur moment de la session : plus haut de l'équité par rapport au budget de départ. L'écart avec le rendement final montre ce qui a été rendu au marché."><b className={gainClass(s.peak_pct)}>{pct(s.peak_pct)}</b></Row>}

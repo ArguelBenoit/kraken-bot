@@ -67,7 +67,7 @@ export function Proposals() {
   const header = (
     <span className={css.head}>
       <span className={css.name}><Sparkles className="ic" />Propositions
-        <Tip text="Le modèle choisi regarde le marché en bougies de 4 h et propose des trades à prendre maintenant. Il ne passe aucun ordre et ne choisit pas le montant : « Pré-remplir » remplit seulement le ticket. Chaque demande est un appel au fournisseur (payant sauf modèle local). Le choix du modèle est mémorisé ; celui du Bot IA est indépendant." />
+        <Tip text="Le modèle choisi regarde le marché en bougies de 4 h et propose des trades à prendre maintenant. Il ne passe aucun ordre et ne choisit pas le montant : « Pré-remplir » remplit seulement le ticket. Chaque demande est un appel au fournisseur (payant sauf modèle local). Le choix du modèle est mémorisé ; celui de l’Autopilot est indépendant." />
       </span>
       <span className={css.actions} onClick={(e) => e.preventDefault()}>
         {result && <Button variant="sec" size="xs" title="Fermer les propositions" onClick={dismiss}><X className="ic m0" /></Button>}

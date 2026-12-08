@@ -3,8 +3,8 @@ import { useActivityStore } from '@/stores/activityStore'
 import css from './Connections.module.css'
 
 const TIPS = {
-  Modèles: "Clés des fournisseurs de modèles (Claude, OpenAI, Gemini…). Une seule suffit : celle du fournisseur choisi pour le Bot IA et pour les propositions de la page Trading. À mettre dans .env, puis relancer le serveur.",
-  Ollama: "Modèles locaux (gratuits, sans clé). Actif = le serveur Ollama répond ; dessous, les modèles installés, choisissables dans le Bot IA et les propositions. Installer un modèle : `ollama pull qwen3:8b`.",
+  Modèles: "Clés des fournisseurs de modèles (Claude, OpenAI, Gemini…). Une seule suffit : celle du fournisseur choisi pour l’Autopilot et pour les propositions de la page Trading. À mettre dans .env, puis relancer le serveur.",
+  Ollama: "Modèles locaux (gratuits, sans clé). Actif = le serveur Ollama répond ; dessous, les modèles installés, choisissables dans l’Autopilot et les propositions. Installer un modèle : `ollama pull qwen3:8b`.",
   Kraken: "Clés de l'API Kraken : nécessaires seulement pour le mode LIVE (droits Query Funds + Create Orders, jamais de retrait). Le paper trading n'en a pas besoin.",
 } as const
 

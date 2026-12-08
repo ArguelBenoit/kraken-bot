@@ -14,7 +14,7 @@ export function buildMarkers(candles: Candle[], marks: ChartData['marks']): Char
     const time = snap(m.time)
     if (time == null) continue
     const buy = m.side === 'BUY'
-    out.push({ time, position: buy ? 'belowBar' : 'aboveBar', color: buy ? '#3ddc84' : '#ff4d4d', shape: buy ? 'arrowUp' : 'arrowDown', text: m.side })
+    out.push({ time, position: buy ? 'belowBar' : 'aboveBar', color: buy ? '#4ade9f' : '#ff6b8b', shape: buy ? 'arrowUp' : 'arrowDown', text: m.side })
   }
   return out.sort((a, b) => a.time - b.time)
 }

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { MessageSquareText, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
@@ -19,7 +20,8 @@ export function ExchangeDialog({ url, onClose }: { url: string; onClose: () => v
     return () => { alive = false; window.removeEventListener('keydown', onKey) }
   }, [url, onClose])
 
-  return (
+  // hors de la carte : son flou d'arrière-plan y enfermerait la fenêtre
+  return createPortal(
     <div className={css.backdrop} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={css.dialog} role="dialog" aria-modal="true" aria-label="Échange avec le modèle">
         <h2 className={css.head}><MessageSquareText className="ic" />Échange avec le modèle<Button variant="sec" className={css.close} onClick={onClose}><X className="ic" /></Button></h2>
@@ -46,6 +48,7 @@ export function ExchangeDialog({ url, onClose }: { url: string; onClose: () => v
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

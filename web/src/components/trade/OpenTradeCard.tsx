@@ -22,7 +22,7 @@ const SHORT_TIPS = {
 
 const TIPS_ENTRY = { long: LONG_TIPS.entry, short: SHORT_TIPS.entry } as const
 
-/** Barre stop → objectif ; le prix actuel est écrit au-dessus du repère orange (décalé pour rester dans la barre aux extrémités). */
+/** Barre stop → objectif ; le prix actuel est écrit au-dessus du repère bleu (décalé pour rester dans la barre aux extrémités). */
 function Gauge({ v, price, entry }: { v: OpenTradeView; price: ReactNode; entry: ReactNode }) {
   const { gauge: g } = v
   const edge = g.pos < 12 ? 'left' : g.pos > 88 ? 'right' : 'mid'
@@ -31,7 +31,7 @@ function Gauge({ v, price, entry }: { v: OpenTradeView; price: ReactNode; entry:
     <div className={css.gaugeWrap}>
       <span className={`${css.nowLabel} ${css[edge]}`} style={edge === 'mid' ? { left: `${g.pos}%` } : undefined}>{price}</span>
       <div className={css.gauge}>
-        <div className={css.fill} style={{ left: `${g.fillLeft}%`, width: `${g.fillWidth}%`, background: g.positive ? '#3ddc8466' : '#ff4d4d66' }} />
+        <div className={css.fill} style={{ left: `${g.fillLeft}%`, width: `${g.fillWidth}%`, background: g.positive ? '#4ade9f66' : '#ff6b8b66' }} />
         <div className={css.entry} style={{ left: `${g.entry}%` }} />
         <div className={css.now} style={{ left: `${g.pos}%` }} />
       </div>
@@ -120,7 +120,7 @@ export function OpenTradeCard({ pair, input, actions, info, details = [], childr
   const quote = pair.split(' ')[0].split('/')[1] ?? ''           // monnaie de la paire (« ETH/USDC » → USDC)
   return (
     <Card
-      title={pair} icon={Zap} className={`${css.card} ${v ? css[v.tone] : ''}`}
+      id={`trade-${pair}`} title={pair} icon={Zap} className={`${css.card} ${v ? css[v.tone] : ''}`}
       actions={<>{v && <b className={`${css.pct} ${gainClass(v.chg)}`}>{signed(v.chg)}%</b>}{actions}{v && <TradeDetails rows={detailRows(v, details)} />}</>}
     >
       {v ? <Body v={v} info={info} quote={quote} /> : <div>Prix indisponible pour {pair}</div>}

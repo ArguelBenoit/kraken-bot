@@ -3,7 +3,7 @@ import { AiControls } from '@/components/ai/AiControls'
 import { AiSettingsCard } from '@/components/ai/AiSettingsCard'
 import { DecisionsCard } from '@/components/ai/DecisionsCard'
 import { AiOpenTrades } from '@/components/ai/AiOpenTrades'
-import { Kpi, PageSummary } from '@/components/layout/PageSummary'
+import { Kpi, KpiRow, PageSummary } from '@/components/layout/PageSummary'
 import { RegimeKpi } from '@/components/layout/RegimeKpi'
 import { LogCard } from '@/components/ui/LogCard'
 import { PairTradesCard } from '@/components/ui/PairTradesCard'
@@ -17,8 +17,8 @@ import { useAiStore } from '@/stores/aiStore'
 
 const Pnl = ({ v }: { v: number | undefined }) => <b className={gainClass(v ?? 0)}>{fm(v)}</b>
 
-/** Page du Bot IA : Le modèle analyse le marché et gère jusqu'à 10 positions en parallèle. */
-export function AiPage() {
+/** Page Autopilot (Bot IA) : Le modèle analyse le marché et gère jusqu'à 10 positions en parallèle. */
+export function AutopilotPage() {
   const refresh = useAiStore((s) => s.refresh)
   const status = useAiStore((s) => s.status)
   const setMode = useAiStore((s) => s.setMode)
@@ -31,12 +31,14 @@ export function AiPage() {
       <main className="layout">
         <div className="col">
           <PageSummary>
-            <Kpi bare label="Mode" tip={AI_KPI_TIPS['Mode']}>
-              <ModeSwitch mode={c?.mode ?? 'paper'} onChange={(m) => void setMode(m)} />
-            </Kpi>
-            <Kpi bare label="Statut">
-              <StatusBadge running={!!status?.running} runningLabel={status?.reviewing ? 'ANALYSE…' : 'EN COURS'} />
-            </Kpi>
+            <KpiRow>
+              <Kpi bare label="Statut">
+                <StatusBadge running={!!status?.running} runningLabel={status?.reviewing ? 'ANALYSE…' : 'EN COURS'} />
+              </Kpi>
+              <Kpi bare label="Mode" tip={AI_KPI_TIPS['Mode']}>
+                <ModeSwitch mode={c?.mode ?? 'paper'} onChange={(m) => void setMode(m)} />
+              </Kpi>
+            </KpiRow>
             <RegimeKpi />
             <Kpi label="Positions" tip={AI_KPI_TIPS['Positions']}>
               <b>{status ? `${status.positions.length} / ${c?.max_positions}` : '–'}</b>

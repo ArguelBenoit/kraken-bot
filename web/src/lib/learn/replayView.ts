@@ -2,9 +2,9 @@ import type { ChartLevel, ChartMarker } from '@/lib/chartTypes'
 import type { Candle, MethodRun } from './methods'
 import type { Position, SimTrade } from './sim'
 
-const GREEN = '#3ddc84'
-const RED = '#ff4d4d'
-const ACCENT = '#ff7a1a'
+const GREEN = '#4ade9f'
+const RED = '#ff6b8b'
+const ACCENT = '#5566f6'
 
 /** Signaux de la méthode à afficher : seul le DÉBUT de chaque série de signaux consécutifs est marqué, pour ne pas surcharger le graphique. */
 export function signalMarkers(candles: Candle[], run: MethodRun, from: number, to: number): ChartMarker[] {
@@ -28,7 +28,7 @@ export function tradeMarkers(trades: SimTrade[]): ChartMarker[] {
 export function positionLevels(position: Position | null): ChartLevel[] {
   if (!position) return []
   return [
-    { price: position.entry, color: '#d4d0c0', title: 'ton achat' },
+    { price: position.entry, color: '#d3d8e8', title: 'ton achat' },
     ...(position.sl ? [{ price: position.sl, color: RED, title: 'stop loss' }] : []),
     ...(position.tp ? [{ price: position.tp, color: GREEN, title: 'objectif' }] : []),
   ]

@@ -1,5 +1,5 @@
 .backdrop { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: #000b; padding: 16px; }
-.dialog { width: 460px; max-width: 100%; background: var(--card); border: 1px solid var(--ac); box-shadow: 0 16px 48px #000; padding: 20px 22px; }
+.dialog { width: 460px; max-width: 100%; background: var(--solid); border: 1px solid var(--ac); box-shadow: 0 16px 48px #000; border-radius: var(--radius); padding: 20px 22px; }
 .dialog.danger { border-color: var(--ko); }
 .title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ac); }
 .danger .title { color: var(--ko); }

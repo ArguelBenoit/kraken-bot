@@ -32,7 +32,7 @@ export function PriceChart({ data, levels = [], emas = [] }: { data: ChartData |
     const price = createChart(priceEl.current, CHART_OPTIONS)
     const rsi = createChart(rsiEl.current, CHART_OPTIONS)
     const candles = price.addCandlestickSeries(CANDLE_STYLE)
-    const rsiLine = rsi.addLineSeries({ color: '#ff7a1a', lineWidth: 2 })
+    const rsiLine = rsi.addLineSeries({ color: '#5566f6', lineWidth: 2 })
     const emaSeries = EMA_LINES.map((e) => price.addLineSeries({ color: e.color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false }))
     price.timeScale().subscribeVisibleLogicalRangeChange((r) => r && rsi.timeScale().setVisibleLogicalRange(r))
     rsi.timeScale().subscribeVisibleLogicalRangeChange((r) => r && price.timeScale().setVisibleLogicalRange(r))
@@ -54,8 +54,8 @@ export function PriceChart({ data, levels = [], emas = [] }: { data: ChartData |
     c.levels.forEach((l) => c.rsiLine.removePriceLine(l))
     // seuils de survente / de surachat du RSI
     const thresholds: ChartLevel[] = [
-      { price: RSI_OVERSOLD, color: '#3ddc84', title: '' },
-      { price: RSI_OVERBOUGHT, color: '#ff4d4d', title: '' },
+      { price: RSI_OVERSOLD, color: '#4ade9f', title: '' },
+      { price: RSI_OVERBOUGHT, color: '#ff6b8b', title: '' },
     ]
     c.levels = thresholds.map((l) => c.rsiLine.createPriceLine(levelLineOptions(l)))
   }, [data])
