@@ -10,7 +10,7 @@ import { ShortsGroup } from '@/components/ui/ShortsGroup'
 import { StabilityFields } from '@/components/ui/StabilityFields'
 import { Tip } from '@/components/ui/Tip'
 import { AI_TFS } from '@/lib/constants'
-import { EDGE_FIELDS, MONEY_FIELDS, PARALLEL_FIELD, RHYTHM_FIELDS, SHORT_FEE_FIELD, SHORT_FIELD, TEMPERATURE_FIELD, type NumberField } from '@/lib/aiForm'
+import { CALLS_FIELD, EDGE_FIELDS, MONEY_FIELDS, PARALLEL_FIELD, RHYTHM_FIELDS, SHORT_FEE_FIELD, SHORT_FIELD, TEMPERATURE_FIELD, type NumberField } from '@/lib/aiForm'
 import { changedKeys } from '@/lib/aiConfigView'
 import type { Aggressiveness } from '@/lib/types'
 import { useAiStore } from '@/stores/aiStore'
@@ -43,6 +43,7 @@ export function AiSettingsCard() {
         <ModelPicker providers={options.providers} provider={draft.provider} model={draft.model}
           onChange={(p, m) => { setField('provider', p); setField('model', m) }} />
         <NumberInput def={TEMPERATURE_FIELD} />
+        <NumberInput def={CALLS_FIELD} />
         <Field label="Agressivité" tip="Le code impose selon ce profil : la confiance minimale du modèle pour ouvrir, la taille maximale d'une position et le stop loss maximal. Prudent = rare et petit, agressif = plus d'ordres et plus gros.">
           <select value={draft.aggressiveness} onChange={(e) => setField('aggressiveness', e.target.value as Aggressiveness)}>
             <option value="prudent">Prudent</option>

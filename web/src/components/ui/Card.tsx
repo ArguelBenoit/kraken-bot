@@ -33,7 +33,7 @@ export function Card({ title, icon: Icon, actions, className = '', id, children 
   const Chevron = collapsed ? ChevronDown : ChevronUp
   return (
     <section className={`card ${className}`}>
-      <h2 className={`card-title${id ? ' foldable' : ''}`} onClick={id ? toggle : undefined} style={collapsed ? { marginBottom: 0, paddingBottom: 0 } : undefined}>
+      <h2 className={`card-title${id ? ' foldable' : ''}${collapsed ? ' collapsed' : ''}`} onClick={id ? toggle : undefined} style={collapsed ? { marginBottom: 0, paddingBottom: 0 } : undefined}>
         <span>
           <Icon className="ic" />
           {title}

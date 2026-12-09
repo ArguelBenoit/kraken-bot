@@ -28,7 +28,7 @@ export const BT_NUMERIC_KEYS = [
 export type BtNumericKey = (typeof BT_NUMERIC_KEYS)[number]
 
 /** Réglages de « Protection du capital » (et la température) : le formulaire les laisse vides au départ (aucune restriction), même si le Bot IA en a. */
-export const BT_STABILITY_KEYS: readonly BtNumericKey[] = ['max_same_side', 'max_drawdown_pct', 'drawdown_days', 'cooldown_hours', 'temperature']
+export const BT_STABILITY_KEYS: readonly BtNumericKey[] = ['max_exposure_pct', 'max_daily_loss_pct', 'max_same_side', 'max_drawdown_pct', 'drawdown_days', 'cooldown_hours', 'temperature']
 
 /** Champs du Bot IA repris dans le backtest (mêmes libellés et infobulles), par groupe ; `check_every` et `max_calls_per_day` n'y figurent pas. */
 const inBacktest = (fields: NumberField[]) => fields.filter((f) => (BT_NUMERIC_KEYS as readonly string[]).includes(f.name))

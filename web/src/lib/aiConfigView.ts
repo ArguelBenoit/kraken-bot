@@ -1,7 +1,7 @@
 /** Lecture de la configuration enregistrée du Bot IA (celle qui tourne) et comparaison avec le formulaire. */
 import { AI_TFS } from '@/lib/constants'
 import { AGGR_LABEL } from '@/lib/backtest'
-import { EDGE_FIELDS, MONEY_FIELDS, PARALLEL_FIELD, RHYTHM_FIELDS, SHORT_FEE_FIELD, SHORT_FIELD, STABILITY_FIELDS, TEMPERATURE_FIELD, type NumberField } from '@/lib/aiForm'
+import { CALLS_FIELD, EDGE_FIELDS, MONEY_FIELDS, PARALLEL_FIELD, RHYTHM_FIELDS, SHORT_FEE_FIELD, SHORT_FIELD, STABILITY_FIELDS, TEMPERATURE_FIELD, type NumberField } from '@/lib/aiForm'
 import type { AiConfig } from '@/lib/types'
 
 /** Une ligne de la configuration active : clé du réglage, libellé et valeur en clair. */
@@ -12,7 +12,7 @@ export interface ConfigRow {
 }
 
 const NUMBER_FIELDS: NumberField[] = [
-  TEMPERATURE_FIELD, ...RHYTHM_FIELDS, PARALLEL_FIELD, ...MONEY_FIELDS, ...EDGE_FIELDS, SHORT_FIELD, SHORT_FEE_FIELD, ...STABILITY_FIELDS,
+  TEMPERATURE_FIELD, CALLS_FIELD, ...RHYTHM_FIELDS, PARALLEL_FIELD, ...MONEY_FIELDS, ...EDGE_FIELDS, SHORT_FIELD, SHORT_FEE_FIELD, ...STABILITY_FIELDS,
 ]
 
 const yesNo = (on: boolean) => (on ? 'oui' : 'non')

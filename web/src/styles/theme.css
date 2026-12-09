@@ -58,13 +58,15 @@ body {
 .card:hover, .card:focus-within { z-index: 10; }
 .card-title {
   display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-  margin: 0 0 12px; padding-bottom: 6px;
+  margin: 0; padding-bottom: 18px;
   font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ac);
 }
 .card-title .ic { margin-right: 7px; }
 .card-title.foldable { position: relative; cursor: pointer; user-select: none; }
 /* la zone cliquable s'étend à la marge intérieure de la carte, au-dessus et sur les côtés du titre */
 .card-title.foldable::before { content: ''; position: absolute; inset: -14px -14px 0; }
+/* carte repliée : la zone cliquable couvre aussi la marge intérieure sous le titre */
+.card-title.foldable.collapsed::before { bottom: -14px; }
 .card-title .controls { display: contents; }
 .card-title .controls > * { position: relative; cursor: auto; }
 .card-toggle { background: none; border: 0; padding: 0; color: var(--ac); cursor: pointer; display: inline-flex; }

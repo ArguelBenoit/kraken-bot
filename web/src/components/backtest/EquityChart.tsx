@@ -12,6 +12,15 @@ interface Refs {
 
 /** Courbe d'équité du Bot IA comparée à « buy & hold » (même capital réparti sur les paires, mêmes frais d'achat). */
 export function EquityChart({ runId, equity }: { runId: string; equity: [number, number, number][] }) {
+  return (
+    <Card id="bt-equity" title="Équité" icon={LineChart} actions={<span className="t-mu"><span className="t-ac">━</span> Autopilot · <span>┅</span> buy & hold</span>}>
+      <EquityPlot runId={runId} equity={equity} />
+    </Card>
+  )
+}
+
+/** Le graphique lui-même : monté dans la carte, donc recréé (et recadré) à chaque dépliage. */
+function EquityPlot({ runId, equity }: { runId: string; equity: [number, number, number][] }) {
   const el = useRef<HTMLDivElement>(null)
   const refs = useRef<Refs | null>(null)
   const shown = useRef('')
@@ -40,9 +49,5 @@ export function EquityChart({ runId, equity }: { runId: string; equity: [number,
     }
   }, [equity, runId])
 
-  return (
-    <Card id="bt-equity" title="Équité" icon={LineChart} actions={<span className="t-mu"><span className="t-ac">━</span> Autopilot · <span>┅</span> buy & hold</span>}>
-      <div ref={el} style={chartBox(280)} />
-    </Card>
-  )
+  return <div ref={el} style={chartBox(280)} />
 }

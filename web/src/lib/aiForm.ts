@@ -33,27 +33,25 @@ export const RHYTHM_FIELDS: NumberField[] = [
     tip: "Fréquence à laquelle le programme vérifie localement stop loss, objectifs et stops suiveurs. Le modèle n'est pas appelé à ces contrôles. En live, le stop loss (ou à défaut le stop suiveur) est aussi posé chez Kraken et protège la position même si le programme s'arrête ; l'objectif reste local." },
 ]
 
-/** Capital et limites de perte (affichés après le nombre de trades en parallèle). */
+/** Capital engagé par trade (affiché après le nombre de trades en parallèle). */
 export const MONEY_FIELDS: NumberField[] = [
   { name: 'budget', label: 'Budget alloué',
     tip: "Capital réservé à l’Autopilot. En paper, c'est le cash de départ simulé. Sert de base aux pourcentages d'exposition et de perte journalière." },
   { name: 'order_size', label: 'Montant par trade',
     tip: "Montant de base engagé par trade (en stablecoin). Le modèle peut le moduler selon sa confiance, dans la limite imposée par l'agressivité (de 0,6× à 1,5×)." },
-  { name: 'max_exposure_pct', label: 'Exposition max (% budget)', empty: 'illimitée',
-    tip: "Part maximale du budget investie en même temps. Au-delà, plus aucune ouverture tant que des positions restent ouvertes. Vide = aucune limite." },
-  { name: 'max_daily_loss_pct', label: 'Perte jour max (% budget)', empty: 'illimitée',
-    tip: "Si la perte réalisée du jour dépasse ce pourcentage du budget, plus aucune nouvelle position n'est ouverte jusqu'à demain. Vide = aucune limite." },
 ]
 
-/** Rentabilité exigée, frais du long et plafond d'appels au modèle. */
+/** Rentabilité exigée et frais du long. */
 export const EDGE_FIELDS: NumberField[] = [
   { name: 'min_reward_risk', label: 'Gain/risque min', step: '0.1', min: 0.5, empty: 'aucun',
     tip: "Rapport minimum objectif ÷ stop loss (TP ÷ SL) d'une ouverture : SL 3 % et TP 4,5 % font 1,5. En dessous, le code refuse l'ordre ; il refuse aussi un changement d'objectif qui passerait sous ce minimum. Ce rapport est calculé net de frais : (TP − frais aller-retour) ÷ (SL + frais aller-retour). Avec 1, la perte possible ne dépasse jamais le gain possible ; 1,5 à 3 est cohérent. Sans objectif (stop suiveur seul), aucun contrôle. Vide = aucune restriction." },
   { name: 'fee_pct', label: 'Frais / ordre long (%)', empty: '0',
     tip: "Frais Kraken d'un ordre d'achat ou de vente d'un long, en % du montant (0,26 % en taker par défaut ; vide = 0 si ton abonnement n'en prend pas). Sert au calcul du PnL et au gain/risque net." },
-  { name: 'max_calls_per_day', label: 'Appels max / jour', step: '1', min: 1, empty: 'illimités',
-    tip: "Nombre maximum d'appels au modèle par jour, quelle qu'en soit la cause (analyse programmée ou bouton). Protège ton crédit chez le fournisseur. Vide = aucune limite (modèle local par exemple) ; le compteur du jour s'affiche quand même." },
 ]
+
+/** Plafond d'appels au modèle par jour (affiché sous l'agressivité). */
+export const CALLS_FIELD: NumberField = { name: 'max_calls_per_day', label: 'Appels max / jour', step: '1', min: 1, empty: 'illimités',
+    tip: "Nombre maximum d'appels au modèle par jour, quelle qu'en soit la cause (analyse programmée ou bouton). Protège ton crédit chez le fournisseur. Vide = aucune limite (modèle local par exemple) ; le compteur du jour s'affiche quand même." }
 
 /** Frais par ordre d'un short (affiché sous le levier, avec les frais de marge et de report estimés par le code). */
 export const SHORT_FEE_FIELD: NumberField = { name: 'short_fee_pct', label: 'Frais / ordre short (%)', empty: '0',
@@ -72,6 +70,10 @@ export const TREND_FILTER_TIP = "Le code refuse un achat quand l'EMA20 est sous 
 
 /** Protection du capital (tous réglages facultatifs : vide = désactivé), affichés dans un bloc repliable. */
 export const STABILITY_FIELDS: NumberField[] = [
+  { name: 'max_exposure_pct', label: 'Exposition max (% budget)', empty: 'illimitée',
+    tip: "Part maximale du budget investie en même temps. Au-delà, plus aucune ouverture tant que des positions restent ouvertes. Vide = aucune limite." },
+  { name: 'max_daily_loss_pct', label: 'Perte jour max (% budget)', empty: 'illimitée',
+    tip: "Si la perte réalisée du jour dépasse ce pourcentage du budget, plus aucune nouvelle position n'est ouverte jusqu'à demain. Vide = aucune limite." },
   { name: 'max_same_side', label: 'Positions max dans le même sens', step: '1', min: 1, max: 10, empty: 'aucun plafond',
     tip: "Nombre maximum d'achats ouverts en même temps, et de shorts. Les cryptos bougent ensemble : 5 achats sont souvent un seul gros pari. Plafonner par sens oblige le bot à répartir le risque. Vide = aucun plafond." },
   { name: 'max_drawdown_pct', label: 'Disjoncteur (% de baisse)', step: '0.5', min: 1, max: 50, empty: 'désactivé',
