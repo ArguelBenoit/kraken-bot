@@ -1,15 +1,17 @@
 import { ArrowLeft, ArrowRight, BookOpen, Flag, MessageCircleQuestion } from 'lucide-react'
-import { useEffect } from 'react'
+import { Box, Flex, Text } from '@chakra-ui/react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { ButtonRow, Hint } from '@/components/ui/Text'
 import { LESSONS, type Lesson } from '@/lib/learn/lessons'
 import { isValidated } from '@/lib/learn/trials'
 import type { Step } from '@/lib/learn/tunnel'
 import { useLearnStore } from '@/stores/learnStore'
 import { Checklist } from './Checklist'
-import css from './Learn.module.css'
 import { LessonBlocks } from './LessonBlocks'
+import { Prose } from './parts'
 import { PracticeArena } from './PracticeArena'
 import { Quiz } from './Quiz'
 import { TunnelBar } from './TunnelBar'
@@ -18,6 +20,11 @@ interface Props {
   lesson: Lesson
   steps: Step[]
   index: number
+}
+
+/** Le cadre fait toute la largeur ; le texte reste dans une colonne lisible, centrée. */
+function Measure({ children }: { children: ReactNode }) {
+  return <Box maxW="1000px" mx="auto">{children}</Box>
 }
 
 /** Un chapitre en « tunnel » : une étape à l'écran, navigation précédent / suivant (flèches du clavier aussi). */
@@ -49,69 +56,67 @@ export function Tunnel({ lesson, steps, index }: Props) {
   const quizIdx = steps.findIndex((s) => s.kind === 'quiz')
 
   return (
-    <div className={css.tunnel}>
+    <Box maxW="1700px" mx="auto">
       <TunnelBar lesson={lesson} steps={steps} index={index} onGo={go} />
 
-      <div className={css.stage}>
-        {step.kind === 'content' && (
-          <Card title={step.title} icon={BookOpen}>
-            <div className={css.measure}>
-              <LessonBlocks blocks={step.blocks} />
-              {step.trial && (
-                <div style={{ marginTop: 8 }}>
-                  <div className="hint">Voici ta liste de validation : elle se coche toute seule pendant l&apos;exercice.</div>
-                  <Checklist record={trial} steps={null} />
-                </div>
-              )}
-            </div>
-          </Card>
-        )}
+      {step.kind === 'content' && (
+        <Card title={step.title} icon={BookOpen}>
+          <Measure>
+            <LessonBlocks blocks={step.blocks} />
+            {step.trial && (
+              <Box mt="2">
+                <Hint>Voici ta liste de validation : elle se coche toute seule pendant l&apos;exercice.</Hint>
+                <Checklist record={trial} steps={null} />
+              </Box>
+            )}
+          </Measure>
+        </Card>
+      )}
 
-        {step.kind === 'quiz' && (
-          <Card title="Vérifie ce que tu as compris" icon={MessageCircleQuestion}>
-            <div className={css.measure}>
-              <Quiz key={lesson.id} questions={lesson.quiz} passed={done} onPass={() => passQuiz(lesson.id, lesson.method)} />
-            </div>
-          </Card>
-        )}
+      {step.kind === 'quiz' && (
+        <Card title="Vérifie ce que tu as compris" icon={MessageCircleQuestion}>
+          <Measure>
+            <Quiz key={lesson.id} questions={lesson.quiz} passed={done} onPass={() => passQuiz(lesson.id, lesson.method)} />
+          </Measure>
+        </Card>
+      )}
 
-        {step.kind === 'practice' && lesson.practice && (
-          <PracticeArena key={lesson.id} method={lesson.practice.method} pair={lesson.practice.pair} tf={lesson.practice.tf} instruction={lesson.practice.instruction} />
-        )}
+      {step.kind === 'practice' && lesson.practice && (
+        <PracticeArena key={lesson.id} method={lesson.practice.method} pair={lesson.practice.pair} tf={lesson.practice.tf} instruction={lesson.practice.instruction} />
+      )}
 
-        {step.kind === 'recap' && (
-          <Card title="Chapitre terminé" icon={Flag}>
-            <div className={css.measure}>
-            <div className={css.prose}>
+      {step.kind === 'recap' && (
+        <Card title="Chapitre terminé" icon={Flag}>
+          <Measure>
+            <Prose>
               <p>
-                {done ? <span className="t-ok">✔ Quiz réussi.</span> : <>Le quiz n&apos;est pas encore réussi. <Button size="xs" variant="sec" onClick={() => go(quizIdx)}>Aller au quiz</Button></>}
+                {done ? <Text as="span" color="ok">✔ Quiz réussi.</Text> : <>Le quiz n&apos;est pas encore réussi. <Button size="xs" variant="sec" onClick={() => go(quizIdx)}>Aller au quiz</Button></>}
               </p>
               {lesson.method && (
                 <>
-                  <p>{isValidated(trial) ? <span className="t-ok">✔ Épreuve validée.</span> : `Épreuve : il te reste des cases à cocher${lesson.practice ? ' (étape « Épreuve »)' : ''}.`}</p>
+                  <p>{isValidated(trial) ? <Text as="span" color="ok">✔ Épreuve validée.</Text> : `Épreuve : il te reste des cases à cocher${lesson.practice ? ' (étape « Épreuve »)' : ''}.`}</p>
                   <Checklist record={trial} steps={null} />
                 </>
               )}
-            </div>
-            <div className="row">
-              {nextLesson ? (
-                <Link className="btn" to={`/learn/${nextLesson.id}/1`}>Chapitre suivant : {nextLesson.title} →</Link>
-              ) : (
-                <Link className="btn" to="/learn">Retour au sommaire</Link>
-              )}
+            </Prose>
+            <ButtonRow>
+              <Button asChild>
+                {nextLesson
+                  ? <Link to={`/learn/${nextLesson.id}/1`}>Chapitre suivant : {nextLesson.title} →</Link>
+                  : <Link to="/learn">Retour au sommaire</Link>}
+              </Button>
               <Button variant="sec" onClick={() => go(0)}>Refaire ce chapitre depuis le début</Button>
-              <Link className="btn sec" to="/learn">Tous les chapitres</Link>
-            </div>
-            </div>
-          </Card>
-        )}
+              <Button asChild variant="sec"><Link to="/learn">Tous les chapitres</Link></Button>
+            </ButtonRow>
+          </Measure>
+        </Card>
+      )}
 
-        <div className={css.footnav}>
-          <Button variant="sec" onClick={() => go(index - 1)} disabled={index === 0}><ArrowLeft className="ic mr" />Précédent</Button>
-          {!last && <Button onClick={() => go(index + 1)}>{steps[index + 1].title === 'Quiz' ? 'Passer au quiz' : 'Suivant'}<ArrowRight className="ic" style={{ marginLeft: 6 }} /></Button>}
-        </div>
-        <div className="small t-mu" style={{ textAlign: 'center', marginTop: 8 }}>Astuce : les flèches ← → du clavier changent d&apos;étape.</div>
-      </div>
-    </div>
+      <Flex justify="space-between" gap="3" mt="4">
+        <Button variant="sec" onClick={() => go(index - 1)} disabled={index === 0}><ArrowLeft />Précédent</Button>
+        {!last && <Button onClick={() => go(index + 1)}>{steps[index + 1].title === 'Quiz' ? 'Passer au quiz' : 'Suivant'}<ArrowRight /></Button>}
+      </Flex>
+      <Hint textAlign="center" mt="2">Astuce : les flèches ← → du clavier changent d&apos;étape.</Hint>
+    </Box>
   )
 }

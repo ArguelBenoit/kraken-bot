@@ -1,12 +1,16 @@
-import { ListOrdered, Play, Square, Trash2, X } from 'lucide-react'
+import { Box, Flex, Text } from '@chakra-ui/react'
+import { ListOrdered, Play, Square, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Accordion } from '@/components/ui/Accordion'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Check } from '@/components/ui/Controls'
+import { ButtonRow, Hint, Warn } from '@/components/ui/Text'
 import { TREND_LABEL, estimateCalls, marketLabel } from '@/lib/backtest'
 import type { BtQueueItem, BtScenario, BtSummary } from '@/lib/types'
 import { useBacktestStore } from '@/stores/backtestStore'
-import css from './Backtest.module.css'
+import { confirmAction } from '@/stores/uiStore'
+import { RunRow } from './RunRow'
 
 const KRAKEN_FEE = 0.26
 const NO_SCENARIOS: BtScenario[] = []
@@ -31,6 +35,11 @@ function label(p: BtQueueItem['params'], scenarios: BtScenario[]): string {
   return `${marketLabel(p.end ?? '', scenarios).split(' (')[0]} · ${p.days} j · ${p.allow_short ? 'shorts' : 'achats seuls'} · ${fee}`
 }
 
+/** Titre d'un axe de la grille. */
+function Axis({ children }: { children: string }) {
+  return <Text mt="2.5" mb="0.5" fontSize="xs" color="fg.muted" textTransform="uppercase" letterSpacing="0.1em">{children}</Text>
+}
+
 /** File d'attente : essais lancés l'un après l'autre (utile la nuit), avec un générateur de grille de combinaisons. */
 export function BacktestQueue() {
   const status = useBacktestStore((s) => s.status)
@@ -53,56 +62,56 @@ export function BacktestQueue() {
   if (fees.length) axes.push(fees.map((f) => ({ fee_pct: f, short_fee_pct: f })))
   const count = axes.reduce((n, a) => n * a.length, 1)
 
+  const clearQueue = async () => {
+    if (await confirmAction({ title: 'Vider la file d’attente ?', danger: true, confirmLabel: 'Vider' })) await queueClear()
+  }
+
   return (
     <Card id="bt-queue" title={`File d’attente (${queue.items.length})`} icon={ListOrdered}>
-      {queue.items.length === 0 && <div className="hint">Vide. « Ajouter à la file » enregistre les réglages du formulaire ; la grille ci-dessous en ajoute plusieurs d’un coup.</div>}
-      <div className={css.tabs}>
+      {queue.items.length === 0 && <Hint>Vide. « Ajouter à la file » enregistre les réglages du formulaire ; la grille ci-dessous en ajoute plusieurs d’un coup.</Hint>}
+      <Flex direction="column" gap="1">
         {queue.items.map((it, i) => (
-          <div className={css.tab} key={it.id}>
-            <button type="button" title={label(it.params, scenarios)}>{i + 1}. {label(it.params, scenarios)}</button>
-            <button type="button" className={css.x} aria-label="Retirer de la file" onClick={() => void queueRemove(it.id)}><X className="ic" /></button>
-          </div>
+          <RunRow key={it.id} title={label(it.params, scenarios)} onRemove={() => void queueRemove(it.id)} removeLabel="Retirer de la file">
+            {i + 1}. {label(it.params, scenarios)}
+          </RunRow>
         ))}
-      </div>
+      </Flex>
       {queue.failed.length > 0 && (
-        <div className="warn danger" style={{ marginTop: 8 }}>
-          {queue.failed.map((f, i) => <div key={i}>Refusé : {label(f.params, scenarios)} — {f.error}</div>)}
-        </div>
+        <Box mt="2">
+          <Warn danger>{queue.failed.map((f, i) => <div key={i}>Refusé : {label(f.params, scenarios)} — {f.error}</div>)}</Warn>
+        </Box>
       )}
       {queue.items.length > 0 && (
-        <div className="hint" style={{ marginTop: 8 }}>
+        <Hint mt="2">
           ≈ {total} appels au modèle au total{perCall ? ` · environ ${duration(total * perCall)} d’après tes essais précédents` : ''}.
           {queue.on && ' La file tourne : chaque essai terminé lance le suivant. Annuler l’essai en cours arrête la file.'}
-        </div>
+        </Hint>
       )}
-      <div className="row">
+      <ButtonRow>
         {queue.on
-          ? <Button variant="ko" onClick={() => void queueStop()}><Square className="ic f mr" />Arrêter après l’essai en cours</Button>
-          : <Button disabled={queue.items.length === 0} onClick={() => void queueRun()}><Play className="ic f mr" />Lancer la file</Button>}
-        <Button variant="sec" disabled={queue.items.length === 0} onClick={() => { if (confirm('Vider la file d’attente ?')) void queueClear() }}><Trash2 className="ic mr" />Vider</Button>
-      </div>
+          ? <Button variant="ko" onClick={() => void queueStop()}><Square fill="currentColor" />Arrêter après l’essai en cours</Button>
+          : <Button disabled={queue.items.length === 0} onClick={() => void queueRun()}><Play fill="currentColor" />Lancer la file</Button>}
+        <Button variant="sec" disabled={queue.items.length === 0} onClick={() => void clearQueue()}><Trash2 />Vider</Button>
+      </ButtonRow>
 
       <Accordion id="bt-grid" title="Générer une grille d’essais">
-        <div className="hint">Coche plusieurs valeurs : un essai est ajouté pour chaque combinaison, avec les autres réglages du formulaire. Un axe sans case cochée garde la valeur du formulaire.</div>
-        <div className="small t-mu" style={{ margin: "10px 0 2px", textTransform: "uppercase", letterSpacing: "0.1em" }}>Marchés testés</div>
-        <label className="check"><input type="checkbox" checked={ends.includes('')} onChange={() => toggle(ends, setEnds, '')} />Aujourd&apos;hui (dernières bougies)</label>
+        <Hint>Coche plusieurs valeurs : un essai est ajouté pour chaque combinaison, avec les autres réglages du formulaire. Un axe sans case cochée garde la valeur du formulaire.</Hint>
+        <Axis>Marchés testés</Axis>
+        <Check checked={ends.includes('')} onChange={() => toggle(ends, setEnds, '')}>Aujourd&apos;hui (dernières bougies)</Check>
         {scenarios.map((s) => (
-          <label className="check" key={s.end}>
-            <input type="checkbox" checked={ends.includes(s.end)} onChange={() => toggle(ends, setEnds, s.end)} />
-            {TREND_LABEL[s.trend]} · {s.when}
-          </label>
+          <Check key={s.end} checked={ends.includes(s.end)} onChange={() => toggle(ends, setEnds, s.end)}>{TREND_LABEL[s.trend]} · {s.when}</Check>
         ))}
-        <div className="small t-mu" style={{ margin: "10px 0 2px", textTransform: "uppercase", letterSpacing: "0.1em" }}>Sens</div>
-        <label className="check"><input type="checkbox" checked={shorts.includes(false)} onChange={() => toggle(shorts, setShorts, false)} />Achats seuls</label>
-        <label className="check"><input type="checkbox" checked={shorts.includes(true)} onChange={() => toggle(shorts, setShorts, true)} />Achats et shorts</label>
-        <div className="small t-mu" style={{ margin: "10px 0 2px", textTransform: "uppercase", letterSpacing: "0.1em" }}>Frais</div>
-        <label className="check"><input type="checkbox" checked={fees.includes(0)} onChange={() => toggle(fees, setFees, 0)} />Sans frais</label>
-        <label className="check"><input type="checkbox" checked={fees.includes(KRAKEN_FEE)} onChange={() => toggle(fees, setFees, KRAKEN_FEE)} />Frais Kraken ({KRAKEN_FEE} % par ordre, longs et shorts)</label>
-        <div className="row">
+        <Axis>Sens</Axis>
+        <Check checked={shorts.includes(false)} onChange={() => toggle(shorts, setShorts, false)}>Achats seuls</Check>
+        <Check checked={shorts.includes(true)} onChange={() => toggle(shorts, setShorts, true)}>Achats et shorts</Check>
+        <Axis>Frais</Axis>
+        <Check checked={fees.includes(0)} onChange={() => toggle(fees, setFees, 0)}>Sans frais</Check>
+        <Check checked={fees.includes(KRAKEN_FEE)} onChange={() => toggle(fees, setFees, KRAKEN_FEE)}>Frais Kraken ({KRAKEN_FEE} % par ordre, longs et shorts)</Check>
+        <ButtonRow>
           <Button variant="sec" disabled={axes.length === 0} onClick={() => void enqueue(axes).then((ok) => { if (ok) { setEnds([]); setShorts([]); setFees([]) } })}>
             Ajouter {axes.length ? `${count} essai${count > 1 ? 's' : ''}` : 'la grille'} à la file
           </Button>
-        </div>
+        </ButtonRow>
       </Accordion>
     </Card>
   )

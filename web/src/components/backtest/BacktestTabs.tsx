@@ -1,12 +1,14 @@
-import { History, X } from 'lucide-react'
+import { Flex, Text } from '@chakra-ui/react'
+import { History } from 'lucide-react'
 import { useState } from 'react'
 import { Card } from '@/components/ui/Card'
+import { Chip } from '@/components/ui/Controls'
 import { AGGR_LABEL, hasStats, isActive, trendLabel } from '@/lib/backtest'
-import { gainClass, signed } from '@/lib/format'
+import { gainColor, signed } from '@/lib/format'
 import type { BtRun, BtSummary } from '@/lib/types'
 import { useBacktestStore } from '@/stores/backtestStore'
 import { confirmAction } from '@/stores/uiStore'
-import css from './Backtest.module.css'
+import { RunRow } from './RunRow'
 
 const EMPTY: never[] = []
 
@@ -41,32 +43,27 @@ export function BacktestTabs() {
   return (
     <Card id="bt-tabs" title="Essais" icon={History}>
       {trends.length > 1 && (
-        <div className={css.filters}>
+        <Flex wrap="wrap" gap="1" mb="4">
           {['', ...trends].map((t) => {
             const runs = t ? tabs.filter((r) => trendOf(r) === t) : tabs
             const average = averageOf(runs)
             return (
-              <button key={t} type="button" className={`chip ${t === filter ? css.chipOn : ''}`} onClick={() => setFilter(t)}>
-                {t || 'Tous'} · {runs.length}{average !== null && <> · <b className={gainClass(average)}>{signed(average, 1)} %</b></>}
-              </button>
+              <Chip key={t} active={t === filter} onClick={() => setFilter(t)}>
+                {t || 'Tous'} · {runs.length}{average !== null && <> · <Text as="b" color={gainColor(average)}>{signed(average, 1)} %</Text></>}
+              </Chip>
             )
           })}
-        </div>
+        </Flex>
       )}
-      <div className={css.tabs}>
-        {shown.map((r) => {
-          const live = isActive(r.status)
-          return (
-            <div key={r.id} className={`${css.tab} ${r.id === selected ? css.on : ''}`}>
-              <button type="button" onClick={() => (r.id === current?.id ? closeView() : void open(r.id))}>
-                {trendLabel(r.params.end, scenarios)} · {r.params.model} · {AGGR_LABEL[r.params.aggressiveness]}
-                {hasStats(r.stats) && <> · <b className={gainClass(r.stats.return_pct)}>{signed(r.stats.return_pct)} %</b></>}
-              </button>
-              {!live && <button type="button" className={css.x} title="Supprimer cet essai" onClick={() => void askRemove(r)}><X className="ic m0" /></button>}
-            </div>
-          )
-        })}
-      </div>
+      <Flex direction="column" gap="1">
+        {shown.map((r) => (
+          <RunRow key={r.id} selected={r.id === selected} onOpen={() => (r.id === current?.id ? closeView() : void open(r.id))}
+            onRemove={isActive(r.status) ? undefined : () => void askRemove(r)} removeLabel="Supprimer cet essai">
+            {trendLabel(r.params.end, scenarios)} · {r.params.model} · {AGGR_LABEL[r.params.aggressiveness]}
+            {hasStats(r.stats) && <> · <Text as="b" color={gainColor(r.stats.return_pct)}>{signed(r.stats.return_pct)} %</Text></>}
+          </RunRow>
+        ))}
+      </Flex>
     </Card>
   )
 }

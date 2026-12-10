@@ -1,4 +1,5 @@
 import type { NumberField } from '@/lib/aiForm'
+import { TextInput } from './Controls'
 import { Field } from './Field'
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 export function NumberInput({ def, value, onChange }: Props) {
   return (
     <Field label={def.label} tip={def.tip}>
-      <input type="number" step={def.step ?? 'any'} min={def.min} max={def.max} placeholder={def.empty} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+      <TextInput type="number" step={def.step ?? 'any'} min={def.min} max={def.max} placeholder={def.empty} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
     </Field>
   )
 }

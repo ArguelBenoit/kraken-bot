@@ -1,5 +1,7 @@
+import { Box } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { Accordion } from './Accordion'
+import { Check } from './Controls'
 import { Tip } from './Tip'
 
 interface Props {
@@ -18,15 +20,12 @@ interface Props {
 /** Bloc repliable des réglages du short : la case « Autoriser les shorts », puis ses champs quand elle est cochée. */
 export function ShortsGroup({ id, allow, onAllow, tip, note, children }: Props) {
   return (
-    <Accordion id={id} title={<>Shorts{allow && <small> · activés</small>}<Tip text="Vente à découvert en marge, avec levier. Désactivée par défaut : cochée, elle ajoute le levier et les frais propres au short." /></>}>
-      <label className="check">
-        <input type="checkbox" checked={allow} onChange={(e) => onAllow(e.target.checked)} />
-        <span>
-          <b>Autoriser les shorts</b>
-          <Tip text={tip} />
-          {note && <><br /><small>{note}</small></>}
-        </span>
-      </label>
+    <Accordion id={id} title={allow ? 'Shorts · activés' : 'Shorts'} tip="Vente à découvert en marge, avec levier. Désactivée par défaut : cochée, elle ajoute le levier et les frais propres au short.">
+      <Check checked={allow} onChange={onAllow}>
+        <b>Autoriser les shorts</b>
+        <Tip text={tip} />
+        {note && <Box color="fg.muted" fontSize="xs">{note}</Box>}
+      </Check>
       {allow && children}
     </Accordion>
   )

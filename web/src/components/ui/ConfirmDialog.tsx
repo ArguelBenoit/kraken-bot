@@ -1,8 +1,9 @@
+import { DataList, Dialog, Portal } from '@chakra-ui/react'
 import { ShieldAlert, TriangleAlert } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { useUiStore } from '@/stores/uiStore'
+import { EDGE } from '@/theme/styles'
 import { Button } from './Button'
-import css from './ConfirmDialog.module.css'
 
 /**
  * Boîte de confirmation modale (remplace `window.confirm`) : titre, message, récapitulatif facultatif, « Annuler » / « Confirmer ».
@@ -13,38 +14,41 @@ export function ConfirmDialog() {
   const answer = useUiStore((s) => s.answer)
   const focus = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    if (!dialog) return
-    focus.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && answer(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [dialog, answer])
-
   if (!dialog) return null
-  const Icon = dialog.danger ? ShieldAlert : TriangleAlert
-  const confirm = (
-    <Button key="ok" variant={dialog.danger ? 'ko' : 'primary'} ref={dialog.danger ? undefined : focus} onClick={() => answer(true)}>
-      {dialog.confirmLabel ?? 'Confirmer'}
-    </Button>
-  )
+  const danger = !!dialog.danger
+  const Icon = danger ? ShieldAlert : TriangleAlert
   return (
-    <div className={css.backdrop} onMouseDown={(e) => e.target === e.currentTarget && answer(false)}>
-      <div className={`${css.dialog} ${dialog.danger ? css.danger : ''}`} role="alertdialog" aria-modal="true" aria-labelledby="dlg-title">
-        <h2 className={css.title} id="dlg-title"><Icon className="ic" />{dialog.title}</h2>
-        {dialog.message && <p className={css.message}>{dialog.message}</p>}
-        {dialog.lines && (
-          <dl className={css.lines}>
-            {dialog.lines.map(([label, value]) => (
-              <div key={label} style={{ display: 'contents' }}><dt>{label}</dt><dd>{value}</dd></div>
-            ))}
-          </dl>
-        )}
-        <div className={css.actions}>
-          <Button variant="sec" ref={dialog.danger ? focus : undefined} onClick={() => answer(false)}>{dialog.cancelLabel ?? 'Annuler'}</Button>
-          {confirm}
-        </div>
-      </div>
-    </div>
+    <Dialog.Root open role="alertdialog" placement="center" initialFocusEl={() => focus.current} onOpenChange={(e) => !e.open && answer(false)}>
+      <Portal>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content css={EDGE} maxW="480px" {...(danger ? { background: 'bg.panel', borderColor: 'ko' } : {})}>
+            <Dialog.Header>
+              <Dialog.Title display="flex" alignItems="center" gap="2" fontSize="md" textTransform="uppercase" letterSpacing="0.08em" color={danger ? 'ko' : 'primary'}>
+                <Icon size={18} />
+                <span>{dialog.title}</span>
+              </Dialog.Title>
+            </Dialog.Header>
+            <Dialog.Body whiteSpace="pre-line" fontSize="sm">
+              {dialog.message}
+              {dialog.lines && (
+                <DataList.Root orientation="horizontal" gap="1" mt="3" p="3" borderWidth="1px" borderStyle="dashed" borderColor="border" borderRadius="l3">
+                  {dialog.lines.map(([label, value]) => (
+                    <DataList.Item key={label} justifyContent="space-between">
+                      <DataList.ItemLabel>{label}</DataList.ItemLabel>
+                      <DataList.ItemValue flex="none" fontWeight="bold">{value}</DataList.ItemValue>
+                    </DataList.Item>
+                  ))}
+                </DataList.Root>
+              )}
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Button variant="sec" ref={danger ? focus : undefined} onClick={() => answer(false)}>{dialog.cancelLabel ?? 'Annuler'}</Button>
+              <Button variant={danger ? 'ko' : 'primary'} ref={danger ? undefined : focus} onClick={() => answer(true)}>{dialog.confirmLabel ?? 'Confirmer'}</Button>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
   )
 }

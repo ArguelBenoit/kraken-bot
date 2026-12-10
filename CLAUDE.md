@@ -17,7 +17,7 @@ Après une modif **Python** : relancer le serveur. Les modifs de `web/src` se re
 
 - `server/` : `settings`, `app`, `services` (singletons Bot IA + trader manuel), `core/` (storage, journal, cache, llm, transport, exchanges (échanges du Bot IA), providers, limits), `market/` (kraken, indicators, strategies [backtest], pairs, prices, scan, chart, snapshot),
   `bots/ai/` (config, presets [3 préréglages de formulaire : hausse, baisse, sans tendance], prompt, guards, account, bot), `backtest_ai/` (backtest du Bot IA : data, engine, stats, runner), `bots/manual.py` (+ `manual_config.py`), `bots/positions.py` (calculs long/short), `bots/live.py` (ordres et stops Kraken), `features/` (proposals, learn), `routes/` (un blueprint par domaine), `backtest.py`.
-- `web/src/` : `lib/` (logique pure, `types/`, `learn/`), `stores/` (zustand), `hooks/`, `components/` (ui, layout, chart, trade, bot, ai, trading, backtest, learn), `pages/`, `styles/theme.css`.
+- `web/src/` : `lib/` (logique pure, `types/`, `learn/`), `stores/` (zustand), `hooks/`, `components/` (ui, layout, chart, trade, bot, ai, trading, backtest, learn), `pages/`, `theme/` (système Chakra).
 - Données dans `data/` (créé au besoin, ignoré par git ; `settings.data_file(nom)`) : `ai_*.json`, `manual_*.json`, `learn_state.json`, `scenarios/` (marchés passés du backtest).
 
 ## Règles de conception
@@ -34,7 +34,7 @@ Après une modif **Python** : relancer le serveur. Les modifs de `web/src` se re
 - Le Trading est la page d'accueil (`/`) ; le bot simple a été supprimé (voir l'historique git si besoin).
 - Interface : pas de `alert` / `window.confirm`. Retours d'action en toast (`stores/uiStore.ts` : `toast.ok/error/info`, via `runAction`) ; actions sensibles derrière `await confirmAction({...})` (`danger: true` pour le live / irréversible).
 - Ne jamais renvoyer le résultat de `window.scrollTo(...)` depuis un `useEffect` (écran noir).
-- Interface : thème sombre monospace « nébuleuse » (fond en dégradés, blocs en verre dépoli, deux couleurs d’accent `--primary` (indigo) et `--secondary` (cyan) en tête de `theme.css`, dont dérivent fonds, bordures et dégradés via `color-mix` ; graphiques canvas : `themeColor()` (`lib/theme.ts`)), largeur minimale 1300 px, aucun responsive, échelle globale 110 % (`--zoom` dans `theme.css`, qui compense aussi les unités `vh`). Icônes `lucide-react`.
+- Interface : **Chakra UI v3** (pas de fichier CSS ni de `className`), thème sombre forcé (`<html class="dark">`) monospace « nébuleuse » (fond en dégradés, blocs en verre dépoli). Couleurs (`primary` indigo, `secondary` cyan, `ok`, `ko`, `warn`), rayons et fonds dans `theme/system.ts` ; styles partagés (dégradé de texte, bordure dégradée, verre) dans `theme/styles.ts` ; graphiques canvas : `themeColor()` (`lib/theme.ts`). Composants de base dans `components/ui/` : les réutiliser. Un `<button>` écrit à la main prend `type="button"` (sinon il envoie le formulaire). Largeur minimale 1300 px, aucun responsive. Icônes `lucide-react`.
 - Code propre : pas de code mort, pas de gros fichiers (découper par fonction), un commentaire sur chaque symbole exporté, **pas de tests** (retirés volontairement, voir commit `888267d`).
 
 ## Conventions de travail avec l'utilisateur

@@ -1,3 +1,4 @@
+import { Text } from '@chakra-ui/react'
 import { LogOut } from 'lucide-react'
 import { OpenTradeCard } from '@/components/trade/OpenTradeCard'
 import { Button } from '@/components/ui/Button'
@@ -41,16 +42,16 @@ export function AiOpenTrades({ positions, feePct, shortFeePct }: { positions: Ai
               <>
                 <b>{p.strategy}</b> · confiance {fm(p.conf)} · ouvert le {p.opened}
                 {p.trail > 0 && <> · suiveur {p.trail}%</>}
-                {p.exchange_stop === true && <> · <span className="t-ok">stop posé chez Kraken ✓</span></>}
-                {p.exchange_stop === false && (p.sl > 0 || p.trail > 0) && <> · <b className="t-ko">STOP NON POSÉ chez Kraken</b></>}
-                {short && p.liq_price != null && <> · <span className="t-ko">liquidation ≈ {fmPrice(p.liq_price, p.entry)}</span></>}
+                {p.exchange_stop === true && <> · <Text as="span" color="ok">stop posé chez Kraken ✓</Text></>}
+                {p.exchange_stop === false && (p.sl > 0 || p.trail > 0) && <> · <Text as="b" color="ko">STOP NON POSÉ chez Kraken</Text></>}
+                {short && p.liq_price != null && <> · <Text as="span" color="ko">liquidation ≈ {fmPrice(p.liq_price, p.entry)}</Text></>}
                 <br />
                 {p.reason}
               </>
             }
             actions={
               <Button variant="ko" size="title" onClick={() => void closeWithConfirm(p)}>
-                <LogOut className="ic mr" />
+                <LogOut />
                 {short ? 'Racheter' : 'Fermer'}
               </Button>
             }

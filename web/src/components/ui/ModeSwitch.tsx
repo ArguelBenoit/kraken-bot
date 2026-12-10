@@ -1,3 +1,4 @@
+import { Flex, Switch, Text } from '@chakra-ui/react'
 import type { Mode } from '@/lib/types'
 import { confirmAction } from '@/stores/uiStore'
 
@@ -21,10 +22,13 @@ export function ModeSwitch({ mode, onChange }: Props) {
     onChange(to)
   }
   return (
-    <button type="button" className="sw" role="switch" aria-checked={live} onClick={() => void toggle()}>
-      <span className="lp">PAPER</span>
-      <span className="t" />
-      <span className="ll">LIVE</span>
-    </button>
+    <Flex align="center" gap="2.5" fontSize="xs" fontWeight="bold" letterSpacing="0.08em">
+      <Text color={live ? 'fg.muted' : 'fg'}>PAPER</Text>
+      <Switch.Root checked={live} onCheckedChange={() => void toggle()} colorPalette="ko" aria-label="Mode live">
+        <Switch.HiddenInput />
+        <Switch.Control bgImage={live ? 'none' : 'var(--grad-text)'}><Switch.Thumb bg="white" shadow="none" /></Switch.Control>
+      </Switch.Root>
+      <Text color={live ? 'ko' : 'fg.muted'}>LIVE</Text>
+    </Flex>
   )
 }

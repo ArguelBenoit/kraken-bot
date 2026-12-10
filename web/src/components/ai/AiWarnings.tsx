@@ -1,3 +1,5 @@
+import { Warn } from '@/components/ui/Text'
+
 interface Props {
   /** Clé du fournisseur choisi définie côté serveur, et nom de sa variable. */
   keyOk: boolean
@@ -10,11 +12,11 @@ interface Props {
 export function AiWarnings({ keyOk, keyEnv, creditLow }: Props) {
   return (
     <>
-      {!keyOk && <div className="warn">{keyEnv} absente : ajoute-la dans .env puis relance le serveur.</div>}
+      {!keyOk && <Warn>{keyEnv} absente : ajoute-la dans .env puis relance le serveur.</Warn>}
       {creditLow && (
-        <div className="warn danger">
+        <Warn danger>
           Crédit ou quota du fournisseur épuisé : le bot a été arrêté. Recharge ton compte (ou change de modèle) puis redémarre.
-        </div>
+        </Warn>
       )}
     </>
   )

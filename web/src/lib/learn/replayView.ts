@@ -20,7 +20,7 @@ export function signalMarkers(candles: Candle[], run: MethodRun, from: number, t
 export function tradeMarkers(trades: SimTrade[]): ChartMarker[] {
   return trades.map((t) => {
     const buy = t.side === 'BUY'
-    return { time: t.time, position: buy ? 'belowBar' : 'aboveBar', color: themeColor('--primary'), shape: buy ? 'arrowUp' : 'arrowDown', text: buy ? 'ACHAT' : 'VENTE' }
+    return { time: t.time, position: buy ? 'belowBar' : 'aboveBar', color: themeColor('primary'), shape: buy ? 'arrowUp' : 'arrowDown', text: buy ? 'ACHAT' : 'VENTE' }
   })
 }
 

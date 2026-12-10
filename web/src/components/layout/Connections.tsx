@@ -1,6 +1,8 @@
-import { Fragment } from 'react'
+import { Box, Flex, Text } from '@chakra-ui/react'
+import { Fragment, type ReactNode } from 'react'
+import { Bubble } from '@/components/ui/Tip'
 import { useActivityStore } from '@/stores/activityStore'
-import css from './Connections.module.css'
+import { SectionLabel } from './SectionLabel'
 
 const TIPS = {
   Modèles: "Clés des fournisseurs de modèles (Claude, OpenAI, Gemini…). Une seule suffit : celle du fournisseur choisi pour l’Autopilot et pour les propositions de la page Trading. À mettre dans .env, puis relancer le serveur.",
@@ -8,18 +10,25 @@ const TIPS = {
   Kraken: "Clés de l'API Kraken : nécessaires seulement pour le mode LIVE (droits Query Funds + Create Orders, jamais de retrait). Le paper trading n'en a pas besoin.",
 } as const
 
-/** Groupe Ollama : serveur actif ou éteint, puis les modèles installés. */
-function OllamaGroup({ ollama }: { ollama: { up: boolean; models: string[] } }) {
+/** Bloc nommé avec son explication au survol. */
+function Group({ name, children }: { name: keyof typeof TIPS; children: ReactNode }) {
   return (
-    <div className={css.group} data-tip={TIPS.Ollama} tabIndex={0}>
-      <div className={css.name}>Ollama</div>
-      <div className={css.var}>
-        <span>serveur</span>
-        <span className={ollama.up ? css.set : css.unset}>{ollama.up ? '● actif' : '○ éteint'}</span>
-      </div>
-      {ollama.models.map((m) => <div key={m} className={css.model} title={m}>{m}</div>)}
-      {ollama.up && !ollama.models.length && <div className={css.model}>aucun modèle installé</div>}
-    </div>
+    <Bubble content={TIPS[name]} placement="right-end">
+      <Flex direction="column" gap="0.5" cursor="help" tabIndex={0} outline="none">
+        <Text fontSize="sm" letterSpacing="0.06em" textTransform="uppercase">{name}</Text>
+        {children}
+      </Flex>
+    </Bubble>
+  )
+}
+
+/** Variable d'environnement (ou serveur) et son état. */
+function State({ name, on, yes, no }: { name: string; on: boolean; yes: string; no: string }) {
+  return (
+    <Flex justify="space-between" gap="2" fontSize="xs" color="fg.muted">
+      <span>{name}</span>
+      <Text as="span" color={on ? 'ok' : 'ko'} whiteSpace="nowrap">{on ? `● ${yes}` : `○ ${no}`}</Text>
+    </Flex>
   )
 }
 
@@ -29,23 +38,23 @@ export function Connections() {
   const ollama = c && c !== 'unavailable' ? c.ollama : null
   const groups = c && c !== 'unavailable' ? ([['Modèles', c.models], ['Kraken', c.kraken]] as const) : []
   return (
-    <div className={css.conn}>
-      <div className={css.title}>Connexions</div>
-      {c === 'unavailable' && <div className={css.note}>Serveur à redémarrer pour voir l’état des connexions.</div>}
+    <Flex mt="auto" px="6" direction="column" gap="3">
+      <SectionLabel>Connexions</SectionLabel>
+      {c === 'unavailable' && <Box fontSize="xs" color="ko">Serveur à redémarrer pour voir l’état des connexions.</Box>}
       {groups.map(([name, vars]) => (
         <Fragment key={name}>
-          <div className={css.group} data-tip={TIPS[name]} tabIndex={0}>
-            <div className={css.name}>{name}</div>
-            {vars.map((v) => (
-              <div key={v.name} className={css.var}>
-                <span>{v.name}</span>
-                <span className={v.set ? css.set : css.unset}>{v.set ? '● set' : '○ non'}</span>
-              </div>
-            ))}
-          </div>
-          {name === 'Modèles' && ollama && <OllamaGroup ollama={ollama} />}
+          <Group name={name}>
+            {vars.map((v) => <State key={v.name} name={v.name} on={v.set} yes="set" no="non" />)}
+          </Group>
+          {name === 'Modèles' && ollama && (
+            <Group name="Ollama">
+              <State name="serveur" on={ollama.up} yes="actif" no="éteint" />
+              {ollama.models.map((m) => <Text key={m} title={m} truncate fontSize="xs" color="fg.muted" pl="2.5">{m}</Text>)}
+              {ollama.up && !ollama.models.length && <Text fontSize="xs" color="fg.muted" pl="2.5">aucun modèle installé</Text>}
+            </Group>
+          )}
         </Fragment>
       ))}
-    </div>
+    </Flex>
   )
 }

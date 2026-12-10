@@ -1,5 +1,7 @@
+import { Card as ChakraCard, Flex, IconButton } from '@chakra-ui/react'
 import { ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { GLASS, GRAD_TEXT } from '@/theme/styles'
 
 const KEY = 'collapsedCards'
 
@@ -20,38 +22,40 @@ interface Props {
   icon: LucideIcon
   /** Contenu aligné à droite du titre (boutons, sélecteurs…). */
   actions?: ReactNode
-  className?: string
+  /** Surcharges du cadre (bordure et fond d'un trade en cours…). */
+  rootProps?: ChakraCard.RootProps
   /** Rend la carte repliable (clic sur la ligne de titre) ; l'identifiant sert à mémoriser son état, ouverte par défaut. */
   id?: string
   children: ReactNode
 }
 
-/** Carte standard : titre avec icône (et actions à droite) puis contenu ; repliable (clic sur toute la ligne de titre) si elle a un `id`. */
-export function Card({ title, icon: Icon, actions, className = '', id, children }: Props) {
+/** Carte standard : titre avec icône (et actions à droite) puis contenu ; repliable (clic sur tout l'en-tête) si elle a un `id`. */
+export function Card({ title, icon: Icon, actions, rootProps, id, children }: Props) {
   const [collapsed, setCollapsed] = useState(() => (id ? readCollapsed().includes(id) : false))
   const toggle = () => { if (id) { setCollapsed(!collapsed); writeCollapsed(id, !collapsed) } }
   const Chevron = collapsed ? ChevronDown : ChevronUp
   return (
-    <section className={`card ${className}`}>
-      <h2 className={`card-title${id ? ' foldable' : ''}${collapsed ? ' collapsed' : ''}`} onClick={id ? toggle : undefined} style={collapsed ? { marginBottom: 0, paddingBottom: 0 } : undefined}>
-        <span>
-          <Icon className="ic" />
-          {title}
-        </span>
-        {(actions && !collapsed) || id ? (
-          <div className="actions">
-            {/* les contrôles de la carte ne la replient pas */}
-            {!collapsed && actions && <span className="controls" onClick={(e) => e.stopPropagation()}>{actions}</span>}
-            {id && (
-              // son clic remonte à la ligne de titre, qui replie la carte
-              <button type="button" className="card-toggle" aria-expanded={!collapsed} title={collapsed ? 'Déplier' : 'Replier'} aria-label={collapsed ? 'Déplier' : 'Replier'}>
-                <Chevron className="ic m0" />
-              </button>
-            )}
-          </div>
-        ) : null}
-      </h2>
-      {!collapsed && children}
-    </section>
+    <ChakraCard.Root css={GLASS} minW="0" {...rootProps}>
+      <ChakraCard.Header
+        flexDirection="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2" p="4" pb={collapsed ? '4' : '3'}
+        cursor={id ? 'pointer' : undefined} userSelect={id ? 'none' : undefined} onClick={id ? toggle : undefined}
+      >
+        <ChakraCard.Title display="flex" alignItems="center" gap="2" fontSize="xs" fontWeight="bold" textTransform="uppercase" letterSpacing="0.12em" color="primary">
+          <Icon size={15} />
+          <Flex as="span" css={GRAD_TEXT}>{title}</Flex>
+        </ChakraCard.Title>
+        <Flex align="center" gap="2">
+          {/* les contrôles de la carte ne la replient pas */}
+          {!collapsed && actions && <Flex align="center" gap="2" cursor="auto" onClick={(e) => e.stopPropagation()}>{actions}</Flex>}
+          {id && (
+            // son clic remonte à l'en-tête, qui replie la carte
+            <IconButton type="button" size="2xs" variant="ghost" colorPalette="primary" aria-expanded={!collapsed} aria-label={collapsed ? 'Déplier' : 'Replier'}>
+              <Chevron />
+            </IconButton>
+          )}
+        </Flex>
+      </ChakraCard.Header>
+      {!collapsed && <ChakraCard.Body px="4" pb="4" pt="0" display="block">{children}</ChakraCard.Body>}
+    </ChakraCard.Root>
   )
 }

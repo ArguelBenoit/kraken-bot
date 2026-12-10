@@ -1,9 +1,11 @@
+import { Progress, Table, Text } from '@chakra-ui/react'
 import { Hourglass } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
+import { DataTable } from '@/components/ui/DataTable'
+import { Warn } from '@/components/ui/Text'
 import { AGGR_LABEL, BT_LABEL, isActive, marketLabel } from '@/lib/backtest'
 import type { BtRun } from '@/lib/types'
 import { useBacktestStore } from '@/stores/backtestStore'
-import css from './Backtest.module.css'
 
 const EMPTY: never[] = []
 
@@ -29,29 +31,34 @@ export function BacktestProgress({ run }: { run: BtRun }) {
     <Card id="bt-progress" title={`Essai ${run.id} · ${BT_LABEL[status]}`} icon={Hourglass}>
       {active && (
         <>
-          <div className={css.bar}><div className={css.fill} style={{ width: `${percent}%` }} /></div>
-          <div className="t-mu">
+          <Progress.Root value={percent} size="sm" mb="2">
+            <Progress.Track><Progress.Range bgImage="var(--grad-text)" /></Progress.Track>
+          </Progress.Root>
+          <Text color="fg.muted" mb="2">
             {status === 'loading' ? 'Téléchargement des bougies…' : `${status === 'paused' ? 'En pause à l’analyse' : 'Analyse'} ${p.step} / ${p.steps} · date simulée ${p.at || '–'} · ${p.calls} appel(s) au modèle`}
-          </div>
+          </Text>
         </>
       )}
-      <table className={css.stats} style={active ? { marginTop: 8 } : undefined}>
-        <tbody>
-          {[
-            ['Modèle', run.params.model],
-            ['Agressivité', AGGR_LABEL[run.params.aggressiveness]],
-            ['Trades max · shorts', `${run.params.max_positions} · ${run.params.allow_short ? 'oui' : 'non'}`],
-            ['Paires', run.params.pairs.length],
-            ['Période', `${run.params.days} j en bougies de ${run.params.timeframe} min`],
-            ['Marché', marketLabel(run.params.end, scenarios ?? EMPTY)],
-            ['Protection', stability(run.params)],
-            ['Lancé le', run.started + (run.seconds != null ? ` · ${run.seconds} s` : '')],
-          ].map(([label, value]) => <tr key={label}><td className={css.label}>{label}</td><td>{value}</td></tr>)}
-        </tbody>
-      </table>
-      {status === 'stopped' && <div className="warn">Arrêt anticipé : {run.error}. Le résultat ci-dessous porte sur la période déjà rejouée.</div>}
-      {status === 'error' && <div className="warn danger">Échec : {run.error}</div>}
-      {status === 'cancelled' && <div className="warn">Annulé : le résultat ci-dessous porte sur la période déjà rejouée.</div>}
+      <DataTable>
+        {[
+          ['Modèle', run.params.model],
+          ['Agressivité', AGGR_LABEL[run.params.aggressiveness]],
+          ['Trades max · shorts', `${run.params.max_positions} · ${run.params.allow_short ? 'oui' : 'non'}`],
+          ['Paires', run.params.pairs.length],
+          ['Période', `${run.params.days} j en bougies de ${run.params.timeframe} min`],
+          ['Marché', marketLabel(run.params.end, scenarios ?? EMPTY)],
+          ['Protection', stability(run.params)],
+          ['Lancé le', run.started + (run.seconds != null ? ` · ${run.seconds} s` : '')],
+        ].map(([label, value]) => (
+          <Table.Row key={label}>
+            <Table.Cell width="1%" whiteSpace="nowrap" color="fg.muted" pr="6!">{label}</Table.Cell>
+            <Table.Cell>{value}</Table.Cell>
+          </Table.Row>
+        ))}
+      </DataTable>
+      {status === 'stopped' && <Warn>Arrêt anticipé : {run.error}. Le résultat ci-dessous porte sur la période déjà rejouée.</Warn>}
+      {status === 'error' && <Warn danger>Échec : {run.error}</Warn>}
+      {status === 'cancelled' && <Warn>Annulé : le résultat ci-dessous porte sur la période déjà rejouée.</Warn>}
     </Card>
   )
 }

@@ -1,23 +1,29 @@
+import { Table } from '@chakra-ui/react'
 import { useMemo, useRef } from 'react'
 import { Button } from '@/components/ui/Button'
+import { DataTable } from '@/components/ui/DataTable'
 import { Tip } from '@/components/ui/Tip'
 import { useMaxRowsHeight } from '@/hooks/useMaxRowsHeight'
 import { MARKET_VISIBLE_ROWS } from '@/lib/constants'
-import { fm, fmPrice, gainClass, signed } from '@/lib/format'
+import { fm, fmPrice, gainColor, signed } from '@/lib/format'
 import { bollingerTone, rsiTone, sortScan } from '@/lib/scan'
 import { MARKET_TIPS } from '@/lib/tips'
 import type { ScanRow } from '@/lib/types'
 import { useMarketStore } from '@/stores/marketStore'
-import css from './ScanTable.module.css'
+
+const COLUMNS = ['Paire', 'Prix', '24h', 'Volume 24h', 'Volatilité', 'RSI', 'Tendance', 'Bollinger'] as const
+
+/** Couleur d'un signal (`ok` / `ko`), neutre sinon. */
+const toneColor = (tone: unknown) => (tone === 'ok' || tone === 'ko' ? tone : undefined)
 
 /** Cellule « Tendance » : flèche et écart EMA20 / EMA50, « croisement » mis en avant. */
 function TrendCell({ row }: { row: ScanRow }) {
-  if (row.trend_gap == null) return <td className="t-mu">–</td>
+  if (row.trend_gap == null) return <Table.Cell color="fg.muted">–</Table.Cell>
   const up = row.trend_gap > 0
   return (
-    <td className={up ? 't-ok' : 't-ko'}>
+    <Table.Cell color={up ? 'ok' : 'ko'}>
       {up ? '↑' : '↓'} {signed(row.trend_gap)}%{row.trend_cross && <b> croisement</b>}
-    </td>
+    </Table.Cell>
   )
 }
 
@@ -41,47 +47,37 @@ export function ScanTable({ tradeLabel, onTrade, onSelect }: Props) {
     onSelect?.(pair)
   }
 
+  const head = (
+    <>
+      {COLUMNS.map((c) => <Table.ColumnHeader key={c}>{c}<Tip text={MARKET_TIPS[c]} right={c === 'Bollinger'} /></Table.ColumnHeader>)}
+      <Table.ColumnHeader />
+    </>
+  )
   return (
-    <div ref={wrap} className={css.wrap} style={{ maxHeight }}>
-      <table className={css.table}>
-        <thead>
-          <tr>
-            <th>Paire<Tip text={MARKET_TIPS['Paire']} /></th><th>Prix<Tip text={MARKET_TIPS['Prix']} /></th>
-            <th>24h<Tip text={MARKET_TIPS['24h']} /></th><th>Volume 24h<Tip text={MARKET_TIPS['Volume 24h']} /></th>
-            <th>Volatilité<Tip text={MARKET_TIPS['Volatilité']} /></th>
-            <th>RSI<Tip text={MARKET_TIPS['RSI']} /></th>
-            <th>Tendance<Tip text={MARKET_TIPS['Tendance']} /></th>
-            <th>Bollinger<Tip text={MARKET_TIPS['Bollinger']} right /></th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.length === 0 && (
-            <tr><td colSpan={9} className="t-mu">Chargement…</td></tr>
-          )}
-          {sorted.map((x) =>
-            x.error ? (
-              <tr key={x.pair}><td>{x.label}</td><td colSpan={8} className="t-mu">indisponible</td></tr>
-            ) : (
-              <tr key={x.pair} className={selected === x.pair ? css.sel : ''} onClick={() => pick(x.pair)}>
-                <td><b>{x.label}</b></td>
-                <td>{fmPrice(x.price)}</td>
-                <td className={gainClass(x.chg24 ?? 0)}>{signed(x.chg24 ?? 0)}%</td>
-                <td>{fm(x.vol24, 0)}</td>
-                <td>{fm(x.volat)}%</td>
-                <td className={rsiTone(x) === 'ok' ? 't-ok' : rsiTone(x) === 'ko' ? 't-ko' : ''}>{fm(x.rsi, 1)}</td>
-                <TrendCell row={x} />
-                <td className={bollingerTone(x) === 'ok' ? 't-ok' : bollingerTone(x) === 'ko' ? 't-ko' : ''}>{fm(x.pctb)}</td>
-                <td>
-                  <Button variant="sec" size="xs" onClick={(e) => { e.stopPropagation(); onTrade(x.pair) }}>
-                    {tradeLabel}
-                  </Button>
-                </td>
-              </tr>
-            ),
-          )}
-        </tbody>
-      </table>
-    </div>
+    <DataTable ref={wrap} maxH={maxHeight ? `${maxHeight}px` : undefined} head={head}>
+      {sorted.length === 0 && (
+        <Table.Row><Table.Cell colSpan={9} color="fg.muted">Chargement…</Table.Cell></Table.Row>
+      )}
+      {sorted.map((x) =>
+        x.error ? (
+          <Table.Row key={x.pair}><Table.Cell>{x.label}</Table.Cell><Table.Cell colSpan={8} color="fg.muted">indisponible</Table.Cell></Table.Row>
+        ) : (
+          <Table.Row key={x.pair} cursor="pointer" onClick={() => pick(x.pair)}
+            css={selected === x.pair ? { '& td': { bg: 'selected' }, '& td:first-of-type': { boxShadow: 'inset 3px 0 0 var(--chakra-colors-primary-500)' } } : undefined}>
+            <Table.Cell><b>{x.label}</b></Table.Cell>
+            <Table.Cell>{fmPrice(x.price)}</Table.Cell>
+            <Table.Cell color={gainColor(x.chg24 ?? 0)}>{signed(x.chg24 ?? 0)}%</Table.Cell>
+            <Table.Cell>{fm(x.vol24, 0)}</Table.Cell>
+            <Table.Cell>{fm(x.volat)}%</Table.Cell>
+            <Table.Cell color={toneColor(rsiTone(x))}>{fm(x.rsi, 1)}</Table.Cell>
+            <TrendCell row={x} />
+            <Table.Cell color={toneColor(bollingerTone(x))}>{fm(x.pctb)}</Table.Cell>
+            <Table.Cell>
+              <Button variant="sec" size="xs" onClick={(e) => { e.stopPropagation(); onTrade(x.pair) }}>{tradeLabel}</Button>
+            </Table.Cell>
+          </Table.Row>
+        ),
+      )}
+    </DataTable>
   )
 }

@@ -1,3 +1,4 @@
+import { Box } from '@chakra-ui/react'
 import { RotateCcw, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Accordion } from '@/components/ui/Accordion'
@@ -8,7 +9,8 @@ import { ModelPicker } from '@/components/ui/ModelPicker'
 import { PresetPicker } from '@/components/ui/PresetPicker'
 import { ShortsGroup } from '@/components/ui/ShortsGroup'
 import { StabilityFields } from '@/components/ui/StabilityFields'
-import { Tip } from '@/components/ui/Tip'
+import { Check, Select, TextArea } from '@/components/ui/Controls'
+import { ButtonRow, Hint } from '@/components/ui/Text'
 import { AI_TFS } from '@/lib/constants'
 import { CALLS_FIELD, EDGE_FIELDS, MONEY_FIELDS, PARALLEL_FIELD, RHYTHM_FIELDS, SHORT_FEE_FIELD, SHORT_FIELD, TEMPERATURE_FIELD, type NumberField } from '@/lib/aiForm'
 import { changedKeys } from '@/lib/aiConfigView'
@@ -45,18 +47,18 @@ export function AiSettingsCard() {
         <NumberInput def={TEMPERATURE_FIELD} />
         <NumberInput def={CALLS_FIELD} />
         <Field label="Agressivité" tip="Le code impose selon ce profil : la confiance minimale du modèle pour ouvrir, la taille maximale d'une position et le stop loss maximal. Prudent = rare et petit, agressif = plus d'ordres et plus gros.">
-          <select value={draft.aggressiveness} onChange={(e) => setField('aggressiveness', e.target.value as Aggressiveness)}>
+          <Select value={draft.aggressiveness} onChange={(v) => setField('aggressiveness', v as Aggressiveness)}>
             <option value="prudent">Prudent</option>
             <option value="equilibre">Équilibré</option>
             <option value="agressif">Agressif</option>
-          </select>
+          </Select>
         </Field>
-        <div className="hint">{options.profiles[draft.aggressiveness]}</div>
+        <Hint>{options.profiles[draft.aggressiveness]}</Hint>
 
         <Field label="Bougie analysée" tip="Durée des bougies que le modèle voit (15 min à 1 jour). Plus court = plus de bruit et plus d'ordres ; plus long = moins de signaux. Nos tests donnent de meilleurs résultats en 4 h.">
-          <select value={draft.timeframe} onChange={(e) => setField('timeframe', e.target.value)}>
+          <Select value={draft.timeframe} onChange={(v) => setField('timeframe', v)}>
             {AI_TFS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
+          </Select>
         </Field>
         {RHYTHM_FIELDS.map((d) => <NumberInput key={d.name} def={d} />)}
         <NumberInput def={PARALLEL_FIELD} />
@@ -73,34 +75,29 @@ export function AiSettingsCard() {
         <StabilityFields id="ai-stability" trendFilter={draft.trend_filter} onTrendFilter={(on) => setField('trend_filter', on)}
           value={(k) => draft[k]} onChange={(k, v) => setField(k, v)} />
 
-        <Accordion id="ai-strategies" title={<>Stratégies autorisées<Tip text="Les approches que le modèle a le droit d'utiliser pour ouvrir un trade. Décoche celles que tu ne veux pas ; il en faut au moins une." /></>}>
+        <Accordion id="ai-strategies" title="Stratégies autorisées" tip="Les approches que le modèle a le droit d'utiliser pour ouvrir un trade. Décoche celles que tu ne veux pas ; il en faut au moins une.">
           {Object.entries(options.strategies).map(([k, desc]) => (
-            <label className="check" key={k}>
-              <input type="checkbox" checked={draft.strategies.includes(k)} onChange={() => toggleIn('strategies', k)} />
-              <span><b>{k}</b><br /><small>{desc}</small></span>
-            </label>
+            <Check key={k} checked={draft.strategies.includes(k)} onChange={() => toggleIn('strategies', k)}>
+              <b>{k}</b><Box color="fg.muted" fontSize="xs">{desc}</Box>
+            </Check>
           ))}
         </Accordion>
 
-        <Accordion id="ai-pairs" title={<>Paires surveillées<Tip text="Les cryptos que le modèle peut analyser et trader. Moins de paires = moins de tokens par analyse." /></>}>
+        <Accordion id="ai-pairs" title="Paires surveillées" tip="Les cryptos que le modèle peut analyser et trader. Moins de paires = moins de tokens par analyse.">
           {options.pairs.map((p) => (
-            <label className="check" key={p.pair}>
-              <input type="checkbox" checked={draft.pairs.includes(p.pair)} onChange={() => toggleIn('pairs', p.pair)} />
-              {p.label}
-            </label>
+            <Check key={p.pair} checked={draft.pairs.includes(p.pair)} onChange={() => toggleIn('pairs', p.pair)}>{p.label}</Check>
           ))}
         </Accordion>
 
-        <label className="field block">
-          <span>Consignes libres pour le modèle (optionnel)<Tip text="Texte ajouté au prompt du modèle (500 caractères max). Il ne peut pas lever les garde-fous du code : stop loss obligatoire, exposition, perte journalière…" /></span>
-          <textarea rows={3} maxLength={500} value={draft.notes} onChange={(e) => setField('notes', e.target.value)} placeholder="Ex : évite les memecoins, privilégie BTC et ETH" />
-        </label>
+        <Field block label="Consignes libres pour le modèle (optionnel)" tip="Texte ajouté au prompt du modèle (500 caractères max). Il ne peut pas lever les garde-fous du code : stop loss obligatoire, exposition, perte journalière…">
+          <TextArea rows={3} maxLength={500} value={draft.notes} onChange={(e) => setField('notes', e.target.value)} placeholder="Ex : évite les memecoins, privilégie BTC et ETH" />
+        </Field>
 
-        {unsaved > 0 && <div className="hint t-ko">{unsaved} réglage{unsaved > 1 ? 's' : ''} modifié{unsaved > 1 ? 's' : ''} non enregistré{unsaved > 1 ? 's' : ''} : le bot applique encore la configuration active.</div>}
-        <div className="row">
+        {unsaved > 0 && <Hint color="ko">{unsaved} réglage{unsaved > 1 ? 's' : ''} modifié{unsaved > 1 ? 's' : ''} non enregistré{unsaved > 1 ? 's' : ''} : le bot applique encore la configuration active.</Hint>}
+        <ButtonRow>
           <Button type="submit">Enregistrer</Button>
-          <Button variant="sec" onClick={restore}><RotateCcw className="ic mr" />Restaurer</Button>
-        </div>
+          <Button variant="sec" onClick={restore}><RotateCcw />Restaurer</Button>
+        </ButtonRow>
       </form>
 
     </Card>

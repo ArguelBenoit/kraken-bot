@@ -1,3 +1,4 @@
+import { Box, Grid, Text } from '@chakra-ui/react'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { Card } from '@/components/ui/Card'
@@ -9,12 +10,12 @@ import { isValidated } from '@/lib/learn/trials'
 import { useLearnStore } from '@/stores/learnStore'
 import { Checklist } from './Checklist'
 import { Debrief } from './Debrief'
-import css from './Learn.module.css'
 import { PracticeSetup } from './PracticeSetup'
 import { ReplayStage } from './ReplayStage'
 import { RichText } from './RichText'
 import { TradePanel } from './TradePanel'
 
+const COACH_TONE = { good: 'ok', warn: 'ko', info: 'primary' } as const
 const HISTORY_SHOWN = 90        // bougies avant le départ dont on affiche les signaux
 
 interface Props {
@@ -46,16 +47,18 @@ export function PracticeArena({ method, pair, tf, instruction }: Props) {
 
   return (
     <div>
-      <div className={css.arena}>
+      <Grid templateColumns="minmax(0, 1fr) 340px" gap="3.5" alignItems="start">
         <ReplayStage sim={sim} candles={candles} run={run} session={s.session} reveal={s.reveal} auto={s.auto} guide={guide}
           markers={markers} levels={positionLevels(position)} onStep={s.step} onJump={s.jumpToSignal}
           onToggleAuto={s.toggleAuto} onGuide={setGuide} />
-        <div className={css.side}>
-          <div className={`${css.coach} ${css[advice.tone]}`}><div className={css.coachTitle}>{advice.title}</div><RichText text={advice.text} /></div>
+        <Grid gap="3">
+          <Box borderWidth="1px" borderLeftWidth="4px" borderColor="border" borderLeftColor={COACH_TONE[advice.tone]} borderRadius="l3" bg="bg.inset" px="3" py="2.5" lineHeight="1.55" css={{ '& b': { color: 'white' } }}>
+            <Text fontWeight="bold" color="white" mb="1">{advice.title}</Text><RichText text={advice.text} />
+          </Box>
           {method !== 'none' && <Card title="Ta liste de validation" icon={Check}><Checklist record={trial} steps={s.steps} /></Card>}
           <TradePanel sim={sim} candles={candles} suggested={meta?.stops ?? { sl: 3, tp: 5 }} onBuy={s.buy} onSell={s.sell} onFinish={s.finish} />
-        </div>
-      </div>
+        </Grid>
+      </Grid>
       {sim.finished && (
         <Debrief sim={sim} summary={s.summary} isTrial={method !== 'none'} validated={isValidated(trial)} revealed={s.reveal}
           onReveal={s.revealRest} onAgain={() => void s.start()} />

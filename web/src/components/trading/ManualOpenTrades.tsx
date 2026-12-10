@@ -1,7 +1,11 @@
+import { Text } from '@chakra-ui/react'
 import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { OpenTradeCard } from '@/components/trade/OpenTradeCard'
 import { Button } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Controls'
+import { Field } from '@/components/ui/Field'
+import { ButtonRow } from '@/components/ui/Text'
 import { fm, fmPrice } from '@/lib/format'
 import { positionTradeInput } from '@/lib/trade'
 import type { ManualPosition } from '@/lib/types'
@@ -15,19 +19,18 @@ function EditStops({ p, onDone }: { p: ManualPosition; onDone: () => void }) {
     if (await adjust(p.id, Number(v.sl || 0), Number(v.tp || 0), Number(v.trail || 0))) onDone()
   }
   const input = (k: keyof typeof v, label: string) => (
-    <label className="field" style={{ margin: 0 }}>
-      <span>{label}</span>
-      <input style={{ width: 70 }} type="number" step="any" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} />
-    </label>
+    <Field label={label}>
+      <TextInput width="80px" type="number" step="any" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} />
+    </Field>
   )
   return (
-    <div className="row">
+    <ButtonRow>
       {input('sl', 'SL %')}
       {input('tp', 'TP %')}
       {input('trail', 'Suiveur %')}
       <Button size="xs" onClick={save}>Valider</Button>
       <Button size="xs" variant="sec" onClick={onDone}>Annuler</Button>
-    </div>
+    </ButtonRow>
   )
 }
 
@@ -64,9 +67,9 @@ function ManualTrade({ p, feePct, live }: { p: ManualPosition; feePct: number; l
       info={
         <>
           ouvert le {p.opened}{p.trail > 0 && <> · suiveur {p.trail}% depuis le {short ? 'creux' : 'pic'}</>}
-          {p.exchange_stop === true && <> · <span className="t-ok">stop posé chez Kraken ✓</span></>}
-          {p.exchange_stop === false && (p.sl > 0 || p.trail > 0) && <> · <b className="t-ko">STOP NON POSÉ chez Kraken</b></>}
-          {short && p.liq_price != null && <> · <span className="t-ko">liquidation ≈ {fmPrice(p.liq_price, p.entry)}</span> · report {fm(p.rollover)}</>}
+          {p.exchange_stop === true && <> · <Text as="span" color="ok">stop posé chez Kraken ✓</Text></>}
+          {p.exchange_stop === false && (p.sl > 0 || p.trail > 0) && <> · <Text as="b" color="ko">STOP NON POSÉ chez Kraken</Text></>}
+          {short && p.liq_price != null && <> · <Text as="span" color="ko">liquidation ≈ {fmPrice(p.liq_price, p.entry)}</Text> · report {fm(p.rollover)}</>}
         </>
       }
       actions={
@@ -75,7 +78,7 @@ function ManualTrade({ p, feePct, live }: { p: ManualPosition; feePct: number; l
           <Button size="title" variant="sec" onClick={() => void sell(0.25)}>25%</Button>
           <Button size="title" variant="sec" onClick={() => void sell(0.5)}>50%</Button>
           <Button size="title" variant="ko" onClick={() => void sell(1)}>
-            <LogOut className="ic mr" />
+            <LogOut />
             {short ? 'Tout racheter' : 'Tout vendre'}
           </Button>
         </>

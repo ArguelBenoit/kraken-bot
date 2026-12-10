@@ -1,12 +1,14 @@
+import { Grid, Text } from '@chakra-ui/react'
 import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Select } from '@/components/ui/Controls'
 import { Field } from '@/components/ui/Field'
-import { fm, gainClass, signed } from '@/lib/format'
+import { ButtonRow, Hint } from '@/components/ui/Text'
+import { fm, gainColor, signed } from '@/lib/format'
 import { equity, type Sim } from '@/lib/learn/sim'
 import type { Candle } from '@/lib/learn/methods'
-import css from './Learn.module.css'
 
 const SHARES = [0.25, 0.5, 1]
 const STOP_CHOICES = [0, 2, 3, 5, 8]
@@ -33,37 +35,37 @@ export function TradePanel({ sim, candles, suggested, onBuy, onSell, onFinish }:
 
   return (
     <Card title="Ton portefeuille (fictif)" icon={Play}>
-      <div className={css.kv}>
+      <Grid templateColumns="1fr auto" gap="0.5" columnGap="2.5" fontSize="xs" css={{ '& > span': { color: 'fg.muted' } }}>
         <span>Valeur totale</span><b>{fm(equity(sim, candles), 2)} €</b>
         <span>Disponible</span><b>{fm(sim.cash, 2)} €</b>
         <span>Position</span><b>{position ? `${fm(position.qty, 5)} @ ${fm(position.entry, 2)}` : 'aucune'}</b>
-        {pnlPct != null && <><span>Gain / perte</span><b className={gainClass(pnlPct)}>{signed(pnlPct)} %</b></>}
-      </div>
+        {pnlPct != null && <><span>Gain / perte</span><Text as="b" color={gainColor(pnlPct)}>{signed(pnlPct)} %</Text></>}
+      </Grid>
       {!sim.finished && (
         <>
-          <div className="hint" style={{ marginTop: 10 }}>Acheter au prix actuel ({fm(price, 2)}) :</div>
+          <Hint mt="2.5">Acheter au prix actuel ({fm(price, 2)}) :</Hint>
           {!position && (
             <>
               <Field label="Part du capital">
-                <select value={share} onChange={(e) => setShare(Number(e.target.value))}>{SHARES.map((a) => <option key={a} value={a}>{a * 100} %</option>)}</select>
+                <Select value={share} onChange={(v) => setShare(Number(v))}>{SHARES.map((a) => <option key={a} value={a}>{a * 100} %</option>)}</Select>
               </Field>
               <Field label="Stop loss" tip="Si le prix perd ce pourcentage depuis ton achat, tu es vendu automatiquement. Choisis-le AVANT d'acheter.">
-                <select value={stop} onChange={(e) => setStop(Number(e.target.value))}>
+                <Select value={stop} onChange={(v) => setStop(Number(v))}>
                   {STOP_CHOICES.map((s) => <option key={s} value={s}>{s === 0 ? 'Aucun (déconseillé)' : `−${s} %`}</option>)}
-                </select>
+                </Select>
               </Field>
               <Field label="Objectif" tip="Si le gain atteint ce pourcentage, tu es vendu automatiquement. « Aucun » = tu vends toi-même ou sur signal.">
-                <select value={target} onChange={(e) => setTarget(Number(e.target.value))}>
+                <Select value={target} onChange={(v) => setTarget(Number(v))}>
                   {TARGET_CHOICES.map((s) => <option key={s} value={s}>{s === 0 ? 'Aucun' : `+${s} %`}</option>)}
-                </select>
+                </Select>
               </Field>
             </>
           )}
-          <div className="row">
-            <Button className="buy" onClick={() => onBuy(share, stop, target)} disabled={!!position}>Acheter</Button>
+          <ButtonRow>
+            <Button variant="buy" onClick={() => onBuy(share, stop, target)} disabled={!!position}>Acheter</Button>
             <Button variant="ko" onClick={onSell} disabled={!position}>Vendre</Button>
             <Button variant="sec" onClick={onFinish}>Terminer</Button>
-          </div>
+          </ButtonRow>
         </>
       )}
     </Card>

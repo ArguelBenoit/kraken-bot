@@ -11,5 +11,5 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { host, port: 5173, proxy: { '/api': { target: api, xfwd: true } } },
-  build: { outDir: 'dist', chunkSizeWarningLimit: 700 },
+  build: { outDir: 'dist', chunkSizeWarningLimit: 1200 },
 })

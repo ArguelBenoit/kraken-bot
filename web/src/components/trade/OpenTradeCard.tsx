@@ -1,10 +1,11 @@
 import { Ban, ChevronLeft, ChevronRight, Target, Zap } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Box, Flex, Text } from '@chakra-ui/react'
 import { Card } from '@/components/ui/Card'
 import { Tip } from '@/components/ui/Tip'
-import { fm, fmPrice, gainClass, signed } from '@/lib/format'
+import { fm, fmPrice, gainColor, signed } from '@/lib/format'
 import { computeOpenTrade, type OpenTradeInput, type OpenTradeView } from '@/lib/trade'
-import css from './OpenTradeCard.module.css'
+import { Gauge } from './Gauge'
 import { TradeDetails, type DetailRow } from './TradeDetails'
 
 const LONG_TIPS = {
@@ -20,53 +21,33 @@ const SHORT_TIPS = {
   exit: "Objectif (take profit) : la position est rachetée s'il est atteint. Sans objectif, c'est le plus bas atteint depuis la vente (creux), que le stop suiveur utilise comme repère.",
 } as const
 
-const TIPS_ENTRY = { long: LONG_TIPS.entry, short: SHORT_TIPS.entry } as const
-
-/** Barre stop → objectif ; le prix actuel est écrit au-dessus du repère bleu (décalé pour rester dans la barre aux extrémités). */
-function Gauge({ v, price, entry }: { v: OpenTradeView; price: ReactNode; entry: ReactNode }) {
-  const { gauge: g } = v
-  const edge = g.pos < 12 ? 'left' : g.pos > 88 ? 'right' : 'mid'
-  const entryEdge = g.entry < 12 ? 'left' : g.entry > 88 ? 'right' : 'mid'
-  return (
-    <div className={css.gaugeWrap}>
-      <span className={`${css.nowLabel} ${css[edge]}`} style={edge === 'mid' ? { left: `${g.pos}%` } : undefined}>{price}</span>
-      <div className={css.gauge}>
-        <div className={css.fill} style={{ left: `${g.fillLeft}%`, width: `${g.fillWidth}%`, background: g.positive ? '#4ade9f66' : '#ff6b8b66' }} />
-        <div className={css.entry} style={{ left: `${g.entry}%` }} />
-        <div className={css.now} style={{ left: `${g.pos}%` }} />
-      </div>
-      <span className={`${css.entryLabel} ${css[entryEdge]}`} style={entryEdge === 'mid' ? { left: `${g.entry}%` } : undefined}>{entry}<Tip text={TIPS_ENTRY[v.side]} /></span>
-    </div>
-  )
-}
-
 function Body({ v, info, quote }: { v: OpenTradeView; info?: ReactNode; quote: string }) {
   const short = v.side === 'short'
   const TIPS = short ? SHORT_TIPS : LONG_TIPS
   const pr = (x: number) => fmPrice(x, v.entry).replace(/\s/g, '')         // même précision partout, selon le prix d'achat ; sans séparateur de milliers (carte compacte)
-  const gain = (x: number) => <b className={gainClass(x)}>{signed(x)}{quote}</b>        // gain ou perte en monnaie de la paire
+  const gain = (x: number) => <Text as="b" color={gainColor(x)}>{signed(x)}{quote}</Text>        // gain ou perte en monnaie de la paire
   return (
     <>
-      <Gauge v={v} price={<>{pr(v.px)} · {gain(v.netGain)}</>} entry={<>{short ? 'vente' : 'achat'} {pr(v.entry)} · {fm(v.cost)}{quote}</>} />
-      <div className={css.labels}>
+      <Gauge v={v} price={<>{pr(v.px)} · {gain(v.netGain)}</>} entry={<>{short ? 'vente' : 'achat'} {pr(v.entry)} · {fm(v.cost)}{quote}</>} entryTip={TIPS.entry} />
+      <Flex justify="space-between" gap="2" mt="0.5" fontSize="xs">
         {v.stopPrice != null && v.stopChg != null ? (
-          <span className="t-ko"><ChevronLeft className="ic" />STOP {signed(v.stopChg)}% · {pr(v.stopPrice)} · {gain(v.stopGain ?? 0)}<Tip text={TIPS.stop} /></span>
+          <Flex as="span" align="center" color="ko"><ChevronLeft size={13} />STOP {signed(v.stopChg)}% · {pr(v.stopPrice)} · {gain(v.stopGain ?? 0)}<Tip text={TIPS.stop} /></Flex>
         ) : (
-          <span className="t-ko"><ChevronLeft className="ic" />aucun stop<Tip text={TIPS.stop} /></span>
+          <Flex as="span" align="center" color="ko"><ChevronLeft size={13} />aucun stop<Tip text={TIPS.stop} /></Flex>
         )}
         {v.tpPrice != null && v.tpChg != null ? (
-          <span className="t-ok">{short ? 'RACHAT' : 'VENTE'} {signed(v.tpChg)}% · {pr(v.tpPrice)} · {gain(v.exitGain)}<Tip text={TIPS.exit} right /><ChevronRight className="ic m0" /></span>
+          <Flex as="span" align="center" color="ok">{short ? 'RACHAT' : 'VENTE'} {signed(v.tpChg)}% · {pr(v.tpPrice)} · {gain(v.exitGain)}<Tip text={TIPS.exit} right /><ChevronRight size={13} /></Flex>
         ) : (
-          <span className="t-ok">{short ? 'creux' : 'pic'} {signed(v.peakPct)}% · {pr(v.peak)} · {gain(v.exitGain)}<Tip text={TIPS.exit} right /><ChevronRight className="ic m0" /></span>
+          <Flex as="span" align="center" color="ok">{short ? 'creux' : 'pic'} {signed(v.peakPct)}% · {pr(v.peak)} · {gain(v.exitGain)}<Tip text={TIPS.exit} right /><ChevronRight size={13} /></Flex>
         )}
-      </div>
+      </Flex>
       {v.zone && (
-        <div className={css.zone}>
-          {v.zone.icon === 'ban' ? <Ban className="ic" /> : <Target className="ic" />}
+        <Flex align="center" gap="1.5" mt="1.5" color="primary" fontSize="xs">
+          {v.zone.icon === 'ban' ? <Ban size={13} /> : <Target size={13} />}
           {v.zone.text}
-        </div>
+        </Flex>
       )}
-      {info && <div className={css.rule}>{info}</div>}
+      {info && <Box mt="1" color="fg.muted" fontSize="xs" css={{ '& b': { color: 'fg' } }}>{info}</Box>}
     </>
   )
 }
@@ -82,12 +63,12 @@ function detailRows(v: OpenTradeView, extra: DetailRow[]): DetailRow[] {
     ['Quantité', v.qty],
     [short ? 'Prix de vente (entrée)' : "Prix d'achat (entrée)", pr(v.entry)],
     ['Prix actuel', pr(v.px)],
-    ['Variation', <span className={gainClass(v.chg)}>{signed(v.chg)} %</span>],
+    ['Variation', <Text as="span" color={gainColor(v.chg)}>{signed(v.chg)} %</Text>],
     SEP,
     [short ? 'Valeur de vente' : "Valeur d'achat", fm(v.cost)],
     [short ? 'Valeur de rachat' : 'Valeur actuelle', fm(v.value)],
-    ['Gain brut', <span className={gainClass(v.grossGain)}>{signed(v.grossGain)}</span>],
-    ['Gain net estimé', <span className={gainClass(v.netGain)}>{signed(v.netGain)}</span>],
+    ['Gain brut', <Text as="span" color={gainColor(v.grossGain)}>{signed(v.grossGain)}</Text>],
+    ['Gain net estimé', <Text as="span" color={gainColor(v.netGain)}>{signed(v.netGain)}</Text>],
     SEP,
     ['Stop', v.stopPrice != null && v.stopChg != null ? `${pr(v.stopPrice)} (${signed(v.stopChg)} %)` : 'aucun'],
     ['Objectif', v.tpPrice != null && v.tpChg != null ? `${pr(v.tpPrice)} (${signed(v.tpChg)} %)` : 'aucun'],
@@ -118,10 +99,12 @@ interface Props {
 export function OpenTradeCard({ pair, input, actions, info, details = [], children }: Props) {
   const v = input ? computeOpenTrade(input) : null
   const quote = pair.split(' ')[0].split('/')[1] ?? ''           // monnaie de la paire (« ETH/USDC » → USDC)
+  const tone = v?.tone === 'up' ? 'ok' : v?.tone === 'dn' ? 'ko' : 'primary'
   return (
     <Card
-      id={`trade-${pair}`} title={pair} icon={Zap} className={`${css.card} ${v ? css[v.tone] : ''}`}
-      actions={<>{v && <b className={`${css.pct} ${gainClass(v.chg)}`}>{signed(v.chg)}%</b>}{actions}{v && <TradeDetails rows={detailRows(v, details)} />}</>}
+      id={`trade-${pair}`} title={pair} icon={Zap}
+      rootProps={{ borderWidth: '2px', borderColor: tone, bgImage: `linear-gradient(180deg, color-mix(in srgb, var(--chakra-colors-${tone === 'primary' ? 'primary-500' : tone}) 14%, transparent), transparent 90px)`, boxShadow: `0 0 16px color-mix(in srgb, var(--chakra-colors-${tone === 'primary' ? 'primary-500' : tone}) 26%, transparent)` }}
+      actions={<>{v && <Text as="b" fontSize="xl" lineHeight="1" mr="1.5" color={gainColor(v.chg)}>{signed(v.chg)}%</Text>}{actions}{v && <TradeDetails rows={detailRows(v, details)} />}</>}
     >
       {v ? <Body v={v} info={info} quote={quote} /> : <div>Prix indisponible pour {pair}</div>}
       {children}

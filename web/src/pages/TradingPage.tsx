@@ -1,8 +1,10 @@
 import { themeColor } from '@/lib/theme'
+import { Text } from '@chakra-ui/react'
 import { useMemo } from 'react'
 import { MarketCard } from '@/components/market/MarketCard'
 import type { ChartLevel } from '@/lib/chartTypes'
 import { Kpi, PageSummary } from '@/components/layout/PageSummary'
+import { PageLayout } from '@/components/layout/PageLayout'
 import { RegimeKpi } from '@/components/layout/RegimeKpi'
 import { LogCard } from '@/components/ui/LogCard'
 import { ModeSwitch } from '@/components/ui/ModeSwitch'
@@ -13,7 +15,7 @@ import { OrderTicketCard } from '@/components/trading/OrderTicketCard'
 import { ManualOpenTrades } from '@/components/trading/ManualOpenTrades'
 import { PendingOrdersCard } from '@/components/trading/PendingOrdersCard'
 import { useTradingSync } from '@/hooks/useTradingSync'
-import { fm, gainClass, signed } from '@/lib/format'
+import { fm, gainColor, signed } from '@/lib/format'
 import { previewFromTicket } from '@/lib/ticket'
 import { useManualStore } from '@/stores/manualStore'
 import { useMarketStore } from '@/stores/marketStore'
@@ -32,7 +34,7 @@ function useChartLevels(): ChartLevel[] {
       if (p.liq_price) out.push({ price: p.liq_price, color: '#ff6b8b', title: 'liquidation' })
       if (p.sl_price) out.push({ price: p.sl_price, color: '#ff6b8b', title: 'SL' })
       if (p.tp_price) out.push({ price: p.tp_price, color: '#4ade9f', title: 'TP' })
-      if (p.trail_price) out.push({ price: p.trail_price, color: themeColor('--primary'), title: 'suiveur' })
+      if (p.trail_price) out.push({ price: p.trail_price, color: themeColor('primary'), title: 'suiveur' })
     }
     for (const o of status.pending.filter((x) => x.pair === chartPair)) out.push({ price: o.limit, color: '#4aa3ff', title: 'limite' })
     if (t.pair === chartPair && status.quote?.pair === chartPair) {
@@ -55,9 +57,9 @@ export function TradingPage() {
   const live = status?.config.mode === 'live'
 
   return (
-    <>
-      <main className="layout">
-        <div className="col">
+    <PageLayout
+      left={
+        <>
           <PageSummary>
             <Kpi bare label="Analyse" hidden={!analyzing}>
               <StatusBadge running runningLabel="ANALYSE…" />
@@ -70,10 +72,10 @@ export function TradingPage() {
               <b>{status ? status.positions.length : '–'}</b>
             </Kpi>
             <Kpi label="PnL réalisé" tip="Gains/pertes cumulés des positions déjà vendues, frais inclus.">
-              <b className={gainClass(status?.pnl ?? 0)}>{fm(status?.pnl)}</b>
+              <Text as="b" color={gainColor(status?.pnl ?? 0)}>{fm(status?.pnl)}</Text>
             </Kpi>
             <Kpi label="PnL latent" tip="Gain ou perte des positions encore ouvertes, au prix actuel, frais de vente déduits.">
-              <b className={gainClass(status?.unrealized ?? 0)}>{status ? signed(status.unrealized) : '–'}</b>
+              <Text as="b" color={gainColor(status?.unrealized ?? 0)}>{status ? signed(status.unrealized) : '–'}</Text>
             </Kpi>
             <Kpi label="Cash" tip={live ? 'Non suivi en live : voir ton solde Kraken.' : 'Stablecoin disponible (hors ordres limites en attente).'}>
               <b>{live ? 'n/a' : fm(status?.cash)}</b>
@@ -86,14 +88,16 @@ export function TradingPage() {
           <ManualSettingsCard />
           <PairTradesCard id="manual-trades" trades={status?.trades ?? []} />
           <LogCard id="manual-log" logs={status?.logs ?? []} />
-        </div>
-        <div className="col">
+        </>
+      }
+      right={
+        <>
           <ManualOpenTrades positions={status?.positions ?? []} feePct={status?.config.fee_pct ?? 0.26} live={!!live} />
           <PendingOrdersCard pending={status?.pending ?? []} />
           <MarketCard tradeLabel="Acheter" levels={levels}
             onSelect={(pair) => setTicket({ pair })} onTrade={(pair) => { setTicket({ pair }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
-        </div>
-      </main>
-    </>
+        </>
+      }
+    />
   )
 }

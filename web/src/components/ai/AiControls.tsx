@@ -1,6 +1,7 @@
 import { LogOut, Play, Power, RefreshCw, Square } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { ButtonRow, Hint } from '@/components/ui/Text'
 import { mmss } from '@/lib/format'
 import type { AiStatus } from '@/lib/types'
 import { useAiStore } from '@/stores/aiStore'
@@ -28,22 +29,22 @@ export function AiControls({ status }: { status: AiStatus }) {
   const tokens = `Tokens du jour : ${usage.in} entrée / ${usage.out} sortie`
   return (
     <Card id="ai-controls" title="Contrôles" icon={Power}>
-      <div className="row">
-        {!running && <Button onClick={() => void control('start')}><Play className="ic f mr" />Démarrer</Button>}
-        {running && <Button variant="ko" onClick={() => void control('stop')}><Square className="ic f mr" />Stop</Button>}
-        <Button variant="sec" disabled={reviewing} onClick={() => void control('analyze')}><RefreshCw className="ic mr" />Analyser maintenant</Button>
-      </div>
-      <div className="row">
+      <ButtonRow>
+        {!running && <Button onClick={() => void control('start')}><Play fill="currentColor" />Démarrer</Button>}
+        {running && <Button variant="ko" onClick={() => void control('stop')}><Square fill="currentColor" />Stop</Button>}
+        <Button variant="sec" disabled={reviewing} onClick={() => void control('analyze')}><RefreshCw />Analyser maintenant</Button>
+      </ButtonRow>
+      <ButtonRow>
         <Button variant="sec" onClick={() => void liquidate()}>
-          <LogOut className="ic mr" />Tout liquider
+          <LogOut />Tout liquider
         </Button>
         <Button variant="sec" onClick={() => void reset()}>
           Reset paper
         </Button>
-      </div>
-      <div className="hint" style={{ marginTop: 10 }}>
+      </ButtonRow>
+      <Hint mt="2.5">
         {running && next_review_s != null ? `Prochaine analyse dans ${mmss(next_review_s)} · ${tokens}` : tokens}
-      </div>
+      </Hint>
     </Card>
   )
 }

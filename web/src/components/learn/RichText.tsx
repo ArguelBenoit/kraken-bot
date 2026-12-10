@@ -1,27 +1,26 @@
-import { Fragment, useRef, useState, type ReactNode } from 'react'
-import { useDismiss } from '@/hooks/useDismiss'
+import { Popover, Portal, Text, chakra } from '@chakra-ui/react'
+import { Fragment, type ReactNode } from 'react'
 import { TERMS } from '@/lib/learn/glossary'
-import css from './Learn.module.css'
+import { EDGE } from '@/theme/styles'
 
-/** Mot du glossaire : cliquer (ou survoler au clavier) affiche sa définition. */
+/** Mot du glossaire : cliquer affiche sa définition. */
 export function Term({ id, children }: { id: string; children?: ReactNode }) {
   const t = TERMS[id]
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLSpanElement>(null)
-  useDismiss(ref, () => setOpen(false), open)
   if (!t) return <>{children ?? id}</>
   return (
-    <span ref={ref} style={{ position: 'relative' }}>
-      <button type="button" className={css.term} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        {children ?? t.term}
-      </button>
-      {open && (
-        <span className={css.termPop} role="tooltip">
-          <b>{t.term}</b>
-          {t.def}
-        </span>
-      )}
-    </span>
+    <Popover.Root positioning={{ placement: 'bottom-start' }} lazyMount unmountOnExit>
+      <Popover.Trigger asChild>
+        <chakra.button type="button" display="inline" color="primary" borderBottomWidth="1px" borderStyle="dotted" borderColor="primary" cursor="help">{children ?? t.term}</chakra.button>
+      </Popover.Trigger>
+      <Portal>
+        <Popover.Positioner>
+          <Popover.Content css={EDGE} w="320px" px="3" py="2.5" fontSize="xs" lineHeight="1.55">
+            <Text as="b" display="block" mb="1" color="primary" textTransform="uppercase" letterSpacing="0.06em">{t.term}</Text>
+            {t.def}
+          </Popover.Content>
+        </Popover.Positioner>
+      </Portal>
+    </Popover.Root>
   )
 }
 

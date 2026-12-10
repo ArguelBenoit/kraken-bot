@@ -1,8 +1,9 @@
+import { Grid, Text } from '@chakra-ui/react'
 import { Accordion } from '@/components/ui/Accordion'
+import { Hint } from '@/components/ui/Text'
 import { changedKeys, configRows } from '@/lib/aiConfigView'
 import type { AiStatus } from '@/lib/types'
 import { useAiStore } from '@/stores/aiStore'
-import css from './AiActiveConfig.module.css'
 
 /** Accordéon « Configuration active » : les réglages enregistrés (ceux que le bot applique), ceux modifiés dans le formulaire sans être enregistrés étant signalés avec leur valeur saisie. */
 export function AiActiveConfig({ status }: { status: AiStatus }) {
@@ -13,21 +14,21 @@ export function AiActiveConfig({ status }: { status: AiStatus }) {
   const formRows = draft ? configRows({ ...config, ...draft } as unknown as typeof config, pairLabel) : []
   return (
     <Accordion id="ai-active" title="Configuration active">
-      <dl className={css.grid}>
+      <Grid as="dl" templateColumns="max-content 1fr" gap="1" columnGap="3.5" fontSize="xs">
         {configRows(config, pairLabel).map((r) => {
           const edited = changed.includes(r.key)
           return (
-            <div key={r.key} style={{ display: 'contents' }}>
-              <dt>{r.label}</dt>
-              <dd className={edited ? css.changed : ''}>
+            <Grid key={r.key} display="contents">
+              <Text as="dt" color="fg.muted">{r.label}</Text>
+              <Text as="dd" overflowWrap="anywhere" color={edited ? 'primary' : undefined}>
                 {r.value}
-                {edited && <span className={css.form}> → formulaire : {formRows.find((f) => f.key === r.key)?.value}</span>}
-              </dd>
-            </div>
+                {edited && <Text as="span" color="fg.muted"> → formulaire : {formRows.find((f) => f.key === r.key)?.value}</Text>}
+              </Text>
+            </Grid>
           )
         })}
-      </dl>
-      {changed.length > 0 && <div className="hint" style={{ marginTop: 8 }}>Les valeurs en bleu sont modifiées dans le formulaire mais pas enregistrées : le bot applique encore celles de gauche.</div>}
+      </Grid>
+      {changed.length > 0 && <Hint mt="2">Les valeurs en couleur sont modifiées dans le formulaire mais pas enregistrées : le bot applique encore celles de gauche.</Hint>}
     </Accordion>
   )
 }

@@ -1,3 +1,4 @@
+import { Badge } from '@chakra-ui/react'
 import { Circle, Pause, Square } from 'lucide-react'
 
 interface Props {
@@ -10,11 +11,12 @@ interface Props {
 
 /** Badge de statut d'un bot : vert clignotant quand il tourne, orange en pause, rouge quand il est arrêté. */
 export function StatusBadge({ running, runningLabel = 'EN COURS', paused = false }: Props) {
-  if (paused) return <span className="badge pause"><Pause className="ic f" />EN PAUSE</span>
+  const Icon = paused ? Pause : running ? Circle : Square
   return (
-    <span className={`badge ${running ? 'on' : 'off'}`}>
-      {running ? <Circle className="ic f" /> : <Square className="ic f" />}
-      {running ? runningLabel : 'ARRÊTÉ'}
-    </span>
+    <Badge variant="solid" size="md" fontWeight="bold" letterSpacing="0.08em" gap="1.5" px="2.5" py="1"
+      colorPalette={paused ? 'warn' : running ? 'ok' : 'ko'} animation={running && !paused ? 'pulse' : undefined}>
+      <Icon size={10} fill="currentColor" />
+      {paused ? 'EN PAUSE' : running ? runningLabel : 'ARRÊTÉ'}
+    </Badge>
   )
 }

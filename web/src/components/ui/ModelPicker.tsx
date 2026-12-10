@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useModels } from '@/hooks/useModels'
 import type { Providers } from '@/lib/types'
+import { Select } from './Controls'
 import { Field } from './Field'
+import { Hint } from './Text'
 
 interface Props {
   providers: Providers
@@ -28,19 +30,19 @@ export function ModelPicker({ providers, provider, model, onChange, compact }: P
   const options = list ? (list.models.includes(model) || !model ? list.models : [model, ...list.models]) : [model]
   // seuls les fournisseurs connectés (clé définie, ou Ollama qui répond) ; le fournisseur courant reste affiché pour ne pas tromper
   const shown = Object.entries(providers).filter(([k, p]) => p.connected || k === provider)
+  const width = compact ? '100%' : '230px'
   const select = (
-    <select className={compact ? undefined : 'wide'} value={provider}
-      onChange={(e) => { switched.current = true; onChange(e.target.value, providers[e.target.value]?.models[0] ?? '') }}>
+    <Select width={width} value={provider} onChange={(v) => { switched.current = true; onChange(v, providers[v]?.models[0] ?? '') }}>
       {shown.map(([k, p]) => <option key={k} value={k}>{p.label}{p.connected ? '' : ' (non connecté)'}</option>)}
-    </select>
+    </Select>
   )
   const modelSelect = (
-    <select className={compact ? undefined : 'wide'} value={model} onChange={(e) => onChange(provider, e.target.value)}>
+    <Select width={width} value={model} onChange={(v) => onChange(provider, v)}>
       {options.map((m) => <option key={m} value={m}>{m}</option>)}
-    </select>
+    </Select>
   )
   const none = !Object.values(providers).some((p) => p.connected)
-  const note = none ? <div className="hint">Aucun fournisseur connecté : ajoute une clé dans .env (ou lance Ollama), puis relance le serveur.</div> : list?.source === 'examples' ? <div className="hint">Exemples seulement : {list.notice ?? 'liste indisponible'}</div> : null
+  const note = none ? <Hint>Aucun fournisseur connecté : ajoute une clé dans .env (ou lance Ollama), puis relance le serveur.</Hint> : list?.source === 'examples' ? <Hint>Exemples seulement : {list.notice ?? 'liste indisponible'}</Hint> : null
   if (compact) return <>{select}{modelSelect}{note}</>
   return (
     <>

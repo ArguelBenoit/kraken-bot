@@ -1,3 +1,4 @@
+import { Box } from '@chakra-ui/react'
 import { themeColor } from '@/lib/theme'
 import {
   createChart, type IChartApi, type IPriceLine, type ISeriesApi, type Time,
@@ -8,7 +9,7 @@ import { EMA_LINES, emaPoints } from '@/lib/ema'
 import { buildMarkers } from '@/lib/markers'
 import type { ChartData } from '@/lib/types'
 import type { ChartLevel } from '@/lib/chartTypes'
-import { CANDLE_STYLE, CHART_OPTIONS, chartBox, levelLineOptions } from './chartTheme'
+import { CANDLE_STYLE, CHART_OPTIONS, levelLineOptions } from './chartTheme'
 
 const asTime = (t: number) => t as Time
 
@@ -33,7 +34,7 @@ export function PriceChart({ data, levels = [], emas = [] }: { data: ChartData |
     const price = createChart(priceEl.current, CHART_OPTIONS)
     const rsi = createChart(rsiEl.current, CHART_OPTIONS)
     const candles = price.addCandlestickSeries(CANDLE_STYLE)
-    const rsiLine = rsi.addLineSeries({ color: themeColor('--primary'), lineWidth: 2 })
+    const rsiLine = rsi.addLineSeries({ color: themeColor('primary'), lineWidth: 2 })
     const emaSeries = EMA_LINES.map((e) => price.addLineSeries({ color: e.color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false }))
     price.timeScale().subscribeVisibleLogicalRangeChange((r) => r && rsi.timeScale().setVisibleLogicalRange(r))
     rsi.timeScale().subscribeVisibleLogicalRangeChange((r) => r && price.timeScale().setVisibleLogicalRange(r))
@@ -80,8 +81,8 @@ export function PriceChart({ data, levels = [], emas = [] }: { data: ChartData |
 
   return (
     <>
-      <div ref={priceEl} id="chart" style={chartBox(440)} />
-      <div ref={rsiEl} style={chartBox(170, { marginTop: 4 })} />
+      <Box ref={priceEl} id="chart" h="480px" />
+      <Box ref={rsiEl} h="190px" mt="1" />
     </>
   )
 }

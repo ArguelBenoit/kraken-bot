@@ -1,4 +1,6 @@
+import { Box, Text } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
+import { Hint } from '@/components/ui/Text'
 import { errMsg } from '@/lib/api'
 import { fetchCandles } from '@/lib/learn/data'
 import type { Candle } from '@/lib/learn/methods'
@@ -27,16 +29,16 @@ export function ExploreWidget() {
     })
   }, [])
 
-  if (failed) return <div className="t-mu">Graphique indisponible.</div>
-  if (!candles) return <div className="t-mu">Chargement du graphique…</div>
+  if (failed) return <Text color="fg.muted">Graphique indisponible.</Text>
+  if (!candles) return <Text color="fg.muted">Chargement du graphique…</Text>
   const c = candles[hover ?? candles.length - 1]
   return (
-    <div style={{ border: '1px solid var(--bd)', padding: 10, margin: '14px 0' }}>
-      <div className="small t-mu" style={{ marginBottom: 6 }}>Bitcoin, bougies de 4 heures. <b>Passe la souris sur une bougie</b> : elle est expliquée juste en dessous.</div>
+    <Box borderWidth="1px" borderColor="border" borderRadius="l3" p="2.5" my="3.5">
+      <Hint>Bitcoin, bougies de 4 heures. <b>Passe la souris sur une bougie</b> : elle est expliquée juste en dessous.</Hint>
       <ReplayChart candles={candles} window={0} height={300} onHover={setHover} />
-      <div className="t-ac" style={{ marginTop: 8, fontSize: 13, lineHeight: 1.6 }}>
-        {describeCandle(c)} <span className="t-mu">({signed((c.close / c.open - 1) * 100)} %)</span>
-      </div>
-    </div>
+      <Text mt="2" fontSize="sm" lineHeight="1.6" color="primary">
+        {describeCandle(c)} <Text as="span" color="fg.muted">({signed((c.close / c.open - 1) * 100)} %)</Text>
+      </Text>
+    </Box>
   )
 }

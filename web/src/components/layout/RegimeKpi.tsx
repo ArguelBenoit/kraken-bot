@@ -1,10 +1,11 @@
+import { Text } from '@chakra-ui/react'
+import { useState } from 'react'
 import { Kpi } from '@/components/layout/PageSummary'
 import { usePolling } from '@/hooks/usePolling'
 import { api } from '@/lib/api'
 import { TREND_LABEL } from '@/lib/backtest'
-import { gainClass, signed } from '@/lib/format'
+import { gainColor, signed } from '@/lib/format'
 import type { MarketRegime } from '@/lib/types'
-import { useState } from 'react'
 
 const REFRESH_MS = 300_000
 const PRESET_LABEL = { hausse: 'Marché en hausse', baisse: 'Marché en baisse', range: 'Sans tendance' } as const
@@ -19,7 +20,7 @@ export function RegimeKpi() {
   return (
     <Kpi label="Marché" tip={tip}>
       {regime
-        ? <b className={regime.trend === 'range' ? '' : gainClass(regime.change_pct)}>{TREND_LABEL[regime.trend]} {signed(regime.change_pct, 1)} %</b>
+        ? <Text as="b" color={regime.trend === 'range' ? undefined : gainColor(regime.change_pct)}>{TREND_LABEL[regime.trend]} {signed(regime.change_pct, 1)} %</Text>
         : <b>–</b>}
     </Kpi>
   )

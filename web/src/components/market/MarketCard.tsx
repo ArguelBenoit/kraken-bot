@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { Flex, Text } from '@chakra-ui/react'
 import { ChartCandlestick, ChartColumn, RefreshCw } from 'lucide-react'
+import { useState } from 'react'
 import { PriceChart } from '@/components/chart/PriceChart'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Chip, Select } from '@/components/ui/Controls'
 import { Tip } from '@/components/ui/Tip'
-import { EMA_LINES } from '@/lib/ema'
-import { MARKET_TFS, pairLabel } from '@/lib/constants'
 import type { ChartLevel } from '@/lib/chartTypes'
+import { MARKET_TFS, pairLabel } from '@/lib/constants'
+import { EMA_LINES } from '@/lib/ema'
 import { useMarketStore } from '@/stores/marketStore'
-import css from './MarketCard.module.css'
 import { ScanTable } from './ScanTable'
 
 interface Props {
@@ -42,16 +43,16 @@ export function MarketCard({ tradeLabel, onTrade, onSelect, levels }: Props) {
 
   const actions = (
     <>
-      <small className={css.info}>{info}</small>
-      <span className="t-mu">
+      <Text as="small" fontSize="xs" color="fg.muted">{info}</Text>
+      <Text as="span" fontSize="xs" color="fg.muted">
         Bougie
         <Tip text="Durée d'une bougie, pour le tableau (RSI, volatilité) ET pour le graphique affiché. Changer la durée met les deux à jour." right />
-      </span>
-      <select className={css.tf} value={tf} onChange={(e) => setTf(Number(e.target.value))}>
+      </Text>
+      <Select width="100px" value={tf} onChange={(v) => setTf(Number(v))}>
         {MARKET_TFS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-      </select>
-      <Button variant="sec" size="xs" title="Rafraîchir" onClick={() => void loadScan()}>
-        <RefreshCw className="ic m0" />
+      </Select>
+      <Button variant="sec" size="xs" title="Rafraîchir" aria-label="Rafraîchir" onClick={() => void loadScan()}>
+        <RefreshCw />
       </Button>
     </>
   )
@@ -62,12 +63,11 @@ export function MarketCard({ tradeLabel, onTrade, onSelect, levels }: Props) {
         <ScanTable tradeLabel={tradeLabel} onTrade={onTrade} onSelect={onSelect} />
       </Card>
       <Card id="manual-chart" title={chart ? `Graphique — ${pairLabel(chart.pair)} · ${chart.tf} min · RSI en bas` : 'Graphique'} icon={ChartCandlestick}>
-        <div className="chips">
+        <Flex justify="flex-end" gap="1" mb="1.5">
           {EMA_LINES.map((e) => (
-            <button key={e.n} type="button" className="chip" style={emas.includes(e.n) ? { borderColor: e.color, color: e.color } : undefined}
-              onClick={() => toggleEma(e.n)}>{e.label}</button>
+            <Chip key={e.n} {...(emas.includes(e.n) ? { color: e.color, borderColor: e.color } : {})} onClick={() => toggleEma(e.n)}>{e.label}</Chip>
           ))}
-        </div>
+        </Flex>
         <PriceChart data={chart} levels={levels} emas={emas} />
       </Card>
     </>

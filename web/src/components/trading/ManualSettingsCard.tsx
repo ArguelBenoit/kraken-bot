@@ -1,8 +1,11 @@
+import { Box } from '@chakra-ui/react'
 import { Settings } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Check, TextInput } from '@/components/ui/Controls'
 import { Field } from '@/components/ui/Field'
+import { ButtonRow } from '@/components/ui/Text'
 import { Tip } from '@/components/ui/Tip'
 import { useManualStore } from '@/stores/manualStore'
 import { confirmAction } from '@/stores/uiStore'
@@ -52,21 +55,18 @@ export function ManualSettingsCard() {
       >
         {FIELDS.filter((f) => f.k !== 'paper_balance' || paper).map((f) => (
           <Field key={f.k} label={f.label} tip={f.tip}>
-            <input type="number" step="any" value={v[f.k] ?? ''} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
+            <TextInput type="number" step="any" value={v[f.k] ?? ''} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
           </Field>
         ))}
-        <label className="check">
-          <input type="checkbox" checked={liveShort} onChange={(e) => setLiveShort(e.target.checked)} />
-          <span>
-            Autoriser les shorts en LIVE
-            <Tip text="Les shorts sont toujours possibles en paper. En live ils utilisent la marge Kraken (levier), jamais validée sur ton compte : à n'activer qu'après avoir testé avec validate=true (voir la doc) et avec une petite somme." />
-            <br /><small>Marge Kraken jamais validée : à tes risques.</small>
-          </span>
-        </label>
-        <div className="row">
+        <Check checked={liveShort} onChange={setLiveShort}>
+          Autoriser les shorts en LIVE
+          <Tip text="Les shorts sont toujours possibles en paper. En live ils utilisent la marge Kraken (levier), jamais validée sur ton compte : à n'activer qu'après avoir testé avec validate=true (voir la doc) et avec une petite somme." />
+          <Box color="fg.muted" fontSize="xs">Marge Kraken jamais validée : à tes risques.</Box>
+        </Check>
+        <ButtonRow>
           <Button type="submit">Enregistrer</Button>
           {paper && <Button variant="sec" onClick={() => void onReset()}>Reset paper</Button>}
-        </div>
+        </ButtonRow>
       </form>
     </Card>
   )
