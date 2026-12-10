@@ -1,9 +1,9 @@
 .wrap { position: relative; display: inline-flex; align-items: center; margin-left: 6px; }
 .btn { display: inline-flex; padding: 0; background: none; border: 0; color: var(--mu); cursor: help; }
-.wrap:hover .btn, .btn:focus-visible { color: var(--ac); }
+.wrap:hover .btn, .btn:focus-visible { color: var(--primary); }
 .pop {
   display: none; position: absolute; right: 0; top: 28px; z-index: 80; width: 360px; padding: 10px 12px;
-  background: var(--solid); border: 1px solid var(--ac); box-shadow: 0 8px 24px #000c;
+  border-radius: var(--radius-block); background: var(--edge-bg); border: 1px solid transparent; box-shadow: 0 8px 24px #000c;
   font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--tx); text-align: left;
 }
 .wrap:hover .pop, .wrap:focus-within .pop { display: block; }

@@ -1,10 +1,10 @@
+import { themeColor } from '@/lib/theme'
 import type { ChartLevel, ChartMarker } from '@/lib/chartTypes'
 import type { Candle, MethodRun } from './methods'
 import type { Position, SimTrade } from './sim'
 
 const GREEN = '#4ade9f'
 const RED = '#ff6b8b'
-const ACCENT = '#5566f6'
 
 /** Signaux de la méthode à afficher : seul le DÉBUT de chaque série de signaux consécutifs est marqué, pour ne pas surcharger le graphique. */
 export function signalMarkers(candles: Candle[], run: MethodRun, from: number, to: number): ChartMarker[] {
@@ -20,7 +20,7 @@ export function signalMarkers(candles: Candle[], run: MethodRun, from: number, t
 export function tradeMarkers(trades: SimTrade[]): ChartMarker[] {
   return trades.map((t) => {
     const buy = t.side === 'BUY'
-    return { time: t.time, position: buy ? 'belowBar' : 'aboveBar', color: ACCENT, shape: buy ? 'arrowUp' : 'arrowDown', text: buy ? 'ACHAT' : 'VENTE' }
+    return { time: t.time, position: buy ? 'belowBar' : 'aboveBar', color: themeColor('--primary'), shape: buy ? 'arrowUp' : 'arrowDown', text: buy ? 'ACHAT' : 'VENTE' }
   })
 }
 

@@ -1,3 +1,4 @@
+import { themeColor } from '@/lib/theme'
 import { createChart, type IChartApi, type ISeriesApi, type Time } from 'lightweight-charts'
 import { LineChart } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -29,7 +30,7 @@ function EquityPlot({ runId, equity }: { runId: string; equity: [number, number,
     if (!el.current) return
     const chart = createChart(el.current, CHART_OPTIONS)
     const hold = chart.addLineSeries({ ...indicatorLine('#6a7595', true), lastValueVisible: true })
-    const bot = chart.addLineSeries({ color: '#5566f6', lineWidth: 2, priceLineVisible: false })
+    const bot = chart.addLineSeries({ color: themeColor('--primary'), lineWidth: 2, priceLineVisible: false })
     refs.current = { chart, bot, hold }
     return () => {
       chart.remove()

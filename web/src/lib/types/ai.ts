@@ -91,6 +91,9 @@ export interface AiStatus {
   equity: number
   pnl: number
   day_pnl: number
+  /** Trades clôturés et gagnants (PnL > 0) depuis le départ ou la dernière réinitialisation. */
+  closed: number
+  wins: number
   positions: AiPosition[]
   usage: { day: string; calls: number; in: number; out: number }
   /** Crédit ou quota du fournisseur épuisé : le bot a été arrêté. */

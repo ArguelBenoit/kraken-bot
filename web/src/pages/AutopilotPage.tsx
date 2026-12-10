@@ -24,6 +24,7 @@ export function AutopilotPage() {
   const setMode = useAiStore((s) => s.setMode)
   usePolling(refresh, POLL_MS)
   const c = status?.config
+  const winRate = status?.closed ? (status.wins / status.closed) * 100 : null
   const gainPct = status && c?.budget ? ((status.equity - c.budget) / c.budget) * 100 : null
 
   return (
@@ -45,6 +46,10 @@ export function AutopilotPage() {
             </Kpi>
             <Kpi label="PnL réalisé" tip={AI_KPI_TIPS['PnL réalisé']}><Pnl v={status?.pnl} /></Kpi>
             <Kpi label="PnL du jour" tip={AI_KPI_TIPS['PnL du jour']}><Pnl v={status?.day_pnl} /></Kpi>
+            <Kpi label="Trades" tip={AI_KPI_TIPS['Trades']}><b>{status?.closed ?? '–'}</b></Kpi>
+            <Kpi label="Réussite" tip={AI_KPI_TIPS['Réussite']}>
+              {status?.closed ? <b className={gainClass(winRate! - 50)}>{status.wins} / {status.closed} · {fm(winRate, 0)} %</b> : <b>–</b>}
+            </Kpi>
             <Kpi label="Gain total" tip={AI_KPI_TIPS['Gain total']}>{gainPct !== null ? <b className={gainClass(gainPct)}>{signed(gainPct)} %</b> : <b>–</b>}</Kpi>
             <Kpi label="Équité" tip={AI_KPI_TIPS['Équité']}><b>{fm(status?.equity)}</b></Kpi>
             <Kpi label="Appels IA" tip={AI_KPI_TIPS['Appels IA']}>

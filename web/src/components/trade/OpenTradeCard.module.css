@@ -1,10 +1,10 @@
-.card { border: 2px solid var(--ac); background: linear-gradient(180deg, var(--sel), var(--card) 90px); box-shadow: 0 0 14px #5566f633; padding: 10px 14px; }
+.card { border: 2px solid var(--primary); background: linear-gradient(180deg, var(--sel), var(--card) 90px); box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 20%, transparent); padding: 10px 14px; }
 .card.up { border-color: var(--ok); background: linear-gradient(180deg, var(--ok-bg), var(--card) 90px); box-shadow: 0 0 16px #4ade9f44; }
 .card.dn { border-color: var(--ko); background: linear-gradient(180deg, var(--ko-bg), var(--card) 90px); box-shadow: 0 0 16px #ff6b8b44; }
 .card :global(.card-title) { margin-bottom: 8px; font-size: 15px; letter-spacing: 0.06em; color: var(--tx); }
 .pct { font-size: 20px; line-height: 1; letter-spacing: 0; margin-right: 6px; }
 .gaugeWrap { position: relative; margin: 8px 0 6px; padding: 18px 0 24px; }
-.nowLabel { position: absolute; top: 0; font-size: 12px; font-weight: 700; color: var(--ac); white-space: nowrap; }
+.nowLabel { position: absolute; top: 0; font-size: 12px; font-weight: 700; color: var(--primary); white-space: nowrap; }
 .entryLabel { position: absolute; bottom: 0; font-size: 12px; font-weight: 700; color: var(--tx); white-space: nowrap; }
 .entryLabel.mid { transform: translateX(-50%); }
 .entryLabel.left { left: 0; }
@@ -15,8 +15,8 @@
 .gauge { position: relative; height: 14px; background: linear-gradient(90deg, #3a1414, var(--inset) 50%, #133a22); border: 1px solid var(--bd); }
 .fill { position: absolute; top: 0; bottom: 0; }
 .entry { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--tx); }
-.now { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--ac); box-shadow: 0 0 0 1px #000; }
+.now { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--primary); box-shadow: 0 0 0 1px #000; }
 .labels { display: flex; justify-content: space-between; font-size: 11px; margin-top: 2px; color: var(--mu); }
-.zone { margin-top: 6px; color: var(--ac); font-size: 12px; }
+.zone { margin-top: 6px; color: var(--primary); font-size: 12px; }
 .rule { margin-top: 4px; color: var(--mu); font-size: 11px; }
 .rule b { color: var(--tx); }

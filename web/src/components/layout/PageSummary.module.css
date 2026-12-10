@@ -1,6 +1,6 @@
 /* le bloc de tête ressort des autres cartes : dégradé indigo → bleu → cyan */
 /* sur ce fond coloré, texte secondaire, accent et bordures sont éclaircis pour rester lisibles */
-.summary:global(.card) { --mu: #aab4da; --ac: #fff; --bd: rgba(255, 255, 255, 0.24); border: 0; display: flex; flex-direction: column; gap: 8px; background: var(--highlight); }
+.summary:global(.card) { --mu: #aab4da; --primary: #fff; --bd: rgba(255, 255, 255, 0.24); border: 0; display: flex; flex-direction: column; gap: 8px; background: var(--highlight); }
 .kpi { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .bare { justify-content: flex-start; gap: 6px; }

@@ -47,13 +47,21 @@ class AIBot:
             saved["max_calls_per_day"] = None
         self.config = {**cfgmod.DEFAULT_CONFIG, **{k: v for k, v in saved.items() if k in cfgmod.DEFAULT_CONFIG}}
         self.state = load_json(STATE_FILE) or self._fresh_state()
+        self._backfill_counts()
         self._follow_budget(self.config["budget"], self.config["budget"])      # recale un cash resté sur un ancien budget
 
     # ---------- persistance et réglages ----------
     def _fresh_state(self):
         return {"cash": self.config["budget"], "positions": [], "trades": [], "pnl": 0.0, "decisions": [],
                 "usage": {"day": "", "calls": 0, "in": 0, "out": 0}, "credit_low": False,
-                "day": "", "day_pnl": 0.0}
+                "day": "", "day_pnl": 0.0, "closed": 0, "wins": 0}
+
+    def _backfill_counts(self):
+        """État ancien sans compteurs de trades : on les reconstitue depuis le journal des trades gardés."""
+        s = self.state
+        if "closed" not in s:
+            closes = [t for t in s["trades"] if t["kind"] == "close"]
+            s["closed"], s["wins"] = len(closes), sum(1 for t in closes if t["pnl"] > 0)
 
     def _save(self):
         save_json(STATE_FILE, self.state)
@@ -318,6 +326,8 @@ class AIBot:
         s["positions"] = [p for p in s["positions"] if p["id"] != position["id"]]
         s["pnl"] += pnl
         s["day_pnl"] += pnl
+        s["closed"] += 1
+        s["wins"] += pnl > 0
         guards.note_close(s, position, why, time.time())
         self._record("close", position, price, pnl, why)
 
@@ -365,7 +375,7 @@ class AIBot:
             return {"config": c, "running": self.running, "reviewing": self.reviewing, "next_review_s": next_review,
                     "key_ok": key_set(c["provider"]), "live_ok": settings.kraken_configured(),
                     "cash": s["cash"], "equity": c["budget"] + s["pnl"] + sum(p["equity_value"] - p["cost"] for p in positions),     # idem en paper ; en live le cash n'est pas suivi
-                    "pnl": s["pnl"], "day_pnl": s["day_pnl"], "positions": positions, "usage": s["usage"],
+                    "pnl": s["pnl"], "day_pnl": s["day_pnl"], "closed": s["closed"], "wins": s["wins"], "positions": positions, "usage": s["usage"],
                     "credit_low": bool(s.get("credit_low")),
                     "trades": [t for t in s["trades"] if t["mode"] == c["mode"]][-40:][::-1],
                     "decisions": s["decisions"][-15:][::-1], "logs": self.journal.recent(30),

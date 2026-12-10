@@ -3,6 +3,8 @@ export const AI_KPI_TIPS: Record<string, string> = {
   "Mode": "Paper = simulation, aucun argent engagé. LIVE = ordres réels sur ton compte Kraken (jamais testé).",
   "PnL réalisé": "Gains/pertes cumulés des trades du bot IA déjà vendus, frais inclus.",
   "PnL du jour": "Gains/pertes réalisés aujourd'hui. Si la perte dépasse le plafond réglé, plus aucune ouverture jusqu'à demain.",
+  "Trades": "Nombre de trades clôturés par le bot depuis le départ (ou la dernière réinitialisation), tous modes confondus. Un short compte comme un trade.",
+  "Réussite": "Trades clôturés avec un gain (PnL net de frais > 0), sur le total, et leur pourcentage.",
   "Équité": "Cash restant + valeur des positions ouvertes au prix actuel.",
   "Gain total": "Variation de l'équité par rapport au budget de départ, en % : gains réalisés + gains ou pertes latents des positions ouvertes.",
   "Positions": "Positions ouvertes / nombre maximum de trades en parallèle réglé.",

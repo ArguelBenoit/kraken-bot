@@ -21,7 +21,7 @@ export function Sidebar() {
     <aside className={css.sidebar}>
       <div className={css.brand}>
         <Kraken className={css.logo} />
-        Kraken Bot
+        <span>Kraken Bot</span>
       </div>
       <nav className={css.nav} aria-label="Menu principal">
         {NAV_GROUPS.map((group) => (

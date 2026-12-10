@@ -4,4 +4,4 @@
 .actions { margin: 4px 0 0; padding-left: 18px; }
 .clickable { cursor: pointer; }
 .clickable:hover { background: var(--bg2, #ffffff08); }
-.see { float: right; color: var(--ac); }
+.see { float: right; color: var(--primary); }

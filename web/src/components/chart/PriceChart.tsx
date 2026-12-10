@@ -1,3 +1,4 @@
+import { themeColor } from '@/lib/theme'
 import {
   createChart, type IChartApi, type IPriceLine, type ISeriesApi, type Time,
 } from 'lightweight-charts'
@@ -32,7 +33,7 @@ export function PriceChart({ data, levels = [], emas = [] }: { data: ChartData |
     const price = createChart(priceEl.current, CHART_OPTIONS)
     const rsi = createChart(rsiEl.current, CHART_OPTIONS)
     const candles = price.addCandlestickSeries(CANDLE_STYLE)
-    const rsiLine = rsi.addLineSeries({ color: '#5566f6', lineWidth: 2 })
+    const rsiLine = rsi.addLineSeries({ color: themeColor('--primary'), lineWidth: 2 })
     const emaSeries = EMA_LINES.map((e) => price.addLineSeries({ color: e.color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false }))
     price.timeScale().subscribeVisibleLogicalRangeChange((r) => r && rsi.timeScale().setVisibleLogicalRange(r))
     rsi.timeScale().subscribeVisibleLogicalRangeChange((r) => r && price.timeScale().setVisibleLogicalRange(r))

@@ -1,3 +1,4 @@
+import { themeColor } from '@/lib/theme'
 import { useMemo } from 'react'
 import { MarketCard } from '@/components/market/MarketCard'
 import type { ChartLevel } from '@/lib/chartTypes'
@@ -31,7 +32,7 @@ function useChartLevels(): ChartLevel[] {
       if (p.liq_price) out.push({ price: p.liq_price, color: '#ff6b8b', title: 'liquidation' })
       if (p.sl_price) out.push({ price: p.sl_price, color: '#ff6b8b', title: 'SL' })
       if (p.tp_price) out.push({ price: p.tp_price, color: '#4ade9f', title: 'TP' })
-      if (p.trail_price) out.push({ price: p.trail_price, color: '#5566f6', title: 'suiveur' })
+      if (p.trail_price) out.push({ price: p.trail_price, color: themeColor('--primary'), title: 'suiveur' })
     }
     for (const o of status.pending.filter((x) => x.pair === chartPair)) out.push({ price: o.limit, color: '#4aa3ff', title: 'limite' })
     if (t.pair === chartPair && status.quote?.pair === chartPair) {
